@@ -5,7 +5,7 @@
  */
 export function getAuthHeaders(): Record<string, string> {
   if (typeof window !== "undefined" && window.localStorage) {
-    const token = window.localStorage.getItem("kambi_token");
+    const token = window.localStorage.getItem("camp_token");
     if (token) {
       return { Authorization: `Bearer ${token}` };
     }

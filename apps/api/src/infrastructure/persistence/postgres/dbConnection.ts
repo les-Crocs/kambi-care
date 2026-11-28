@@ -11,7 +11,7 @@ export class DbConnection {
         connectionString ||
         process.env.DATABASE_URL ||
         process.env.TEST_DATABASE_URL ||
-        "postgresql://skywalker@%2Ftmp%2Fpgsocket:54339/kambi_care_test";
+        "postgresql://skywalker@%2Ftmp%2Fpgsocket:54339/camp_care_test";
       DbConnection.instance = new Pool({
         connectionString: connStr,
         max: 10,

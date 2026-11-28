@@ -3,7 +3,7 @@
 ## 1. Regulatory Context (Kenya Data Protection Act, 2019 & ODPC)
 Health data constitutes sensitive personal data under the Kenya Data Protection Act (KDPA) 2019 and the Office of the Data Protection Commissioner (ODPC) Guidance Notes.
 
-KambiCare enforces core data protection principles:
+CampCare enforces core data protection principles:
 - **Lawful Purpose & Consent**: Patients explicitly provide consent during registration (`consentToContact: true`).
 - **Data Minimization**: Intake collects only necessary demographic and triage data (name, phone, language, service line, and clinical readings).
 - **Access Control & RBAC**: Strict separation of duties across 5 defined roles.

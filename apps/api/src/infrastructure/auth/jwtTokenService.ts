@@ -5,7 +5,7 @@ import { UnauthorizedError } from "../../domain/errors.js";
 export class JwtTokenService implements ITokenService {
   private readonly secret: string;
 
-  constructor(secret: string = process.env.JWT_SECRET || "kambi-care-dev-secret-key-32-chars-minimum") {
+  constructor(secret: string = process.env.JWT_SECRET || "camp-care-dev-secret-key-32-chars-minimum") {
     this.secret = secret;
   }
 

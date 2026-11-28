@@ -46,7 +46,7 @@ export class ClaudeApplicationService {
       patientName: `${patient.firstName} ${patient.lastName}`,
       language,
       serviceLine: referral.serviceLine,
-      facilityName: bookingDetails?.facilityName || "Kambi Outreach Referral Center",
+      facilityName: bookingDetails?.facilityName || "Camp Outreach Referral Center",
       appointmentDate: bookingDetails?.startTime?.toISOString()?.slice(0, 10),
       templateType,
     });

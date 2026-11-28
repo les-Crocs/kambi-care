@@ -15,7 +15,7 @@ describe("Authentication & Token Service", () => {
     const res = await request(app)
       .post("/auth/login")
       .send({
-        email: "clinician@kambicare.org",
+        email: "clinician@campcare.org",
         password: "Password123!",
       });
 
@@ -23,7 +23,7 @@ describe("Authentication & Token Service", () => {
     expect(res.body.token).toBeDefined();
     expect(res.body.user).toBeDefined();
     expect(res.body.user.role).toBe("CLINICIAN");
-    expect(res.body.user.email).toBe("clinician@kambicare.org");
+    expect(res.body.user.email).toBe("clinician@campcare.org");
     expect(res.body.user.passwordHash).toBeUndefined(); // Never expose hash
   });
 
@@ -31,7 +31,7 @@ describe("Authentication & Token Service", () => {
     const res = await request(app)
       .post("/auth/login")
       .send({
-        email: "clinician@kambicare.org",
+        email: "clinician@campcare.org",
         password: "WrongPassword!",
       });
 
@@ -44,7 +44,7 @@ describe("Authentication & Token Service", () => {
     const res = await request(app)
       .post("/auth/login")
       .send({
-        email: "nonexistent@kambicare.org",
+        email: "nonexistent@campcare.org",
         password: "Password123!",
       });
 
@@ -56,7 +56,7 @@ describe("Authentication & Token Service", () => {
     const loginRes = await request(app)
       .post("/auth/login")
       .send({
-        email: "frontdesk@kambicare.org",
+        email: "frontdesk@campcare.org",
         password: "Password123!",
       });
 
@@ -67,7 +67,7 @@ describe("Authentication & Token Service", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(meRes.status).toBe(200);
-    expect(meRes.body.user.email).toBe("frontdesk@kambicare.org");
+    expect(meRes.body.user.email).toBe("frontdesk@campcare.org");
     expect(meRes.body.user.role).toBe("FRONT_DESK");
   });
 

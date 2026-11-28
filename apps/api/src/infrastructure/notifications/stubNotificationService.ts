@@ -36,7 +36,7 @@ export class StubNotificationService implements INotificationService {
 
   private buildMessage(options: SendMessageOptions, type: "SMS" | "CALL"): string {
     const isSwahili = options.language === "sw";
-    const clinic = options.variables.clinicName ?? "Kambi Clinic";
+    const clinic = options.variables.clinicName ?? "Camp Clinic";
     const date = options.variables.appointmentDate ?? "tarehe iliyopangwa";
 
     if (options.templateType === "APPOINTMENT_REMINDER") {

@@ -12,11 +12,11 @@ describe("Role-Based Access Control (Resolving A-22)", () => {
     app = instance.app;
 
     const emails = {
-      coordinator: "coordinator@kambicare.org",
-      clinician: "clinician@kambicare.org",
-      frontdesk: "frontdesk@kambicare.org",
-      officer: "officer1@kambicare.org",
-      supervisor: "supervisor@kambicare.org",
+      coordinator: "coordinator@campcare.org",
+      clinician: "clinician@campcare.org",
+      frontdesk: "frontdesk@campcare.org",
+      officer: "officer1@campcare.org",
+      supervisor: "supervisor@campcare.org",
     };
 
     for (const [key, email] of Object.entries(emails)) {

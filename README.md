@@ -1,4 +1,4 @@
-# kambi-care
+# camp-care
 
 Follow-up coordination for patients referred at community health camps.
 

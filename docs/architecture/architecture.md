@@ -1,7 +1,7 @@
-# KambiCare System Architecture
+# CampCare System Architecture
 
 ## Overview
-KambiCare is a community health outreach management and referral tracking platform designed for health camps (such as diabetes, hypertension, eye, and fistula screenings) in Kenya. It ensures referrals are tracked to completion and answers the core operational question:
+CampCare is a community health outreach management and referral tracking platform designed for health camps (such as diabetes, hypertension, eye, and fistula screenings) in Kenya. It ensures referrals are tracked to completion and answers the core operational question:
 > **"Who needs action today, who owns it, and what happened last?"**
 
 ```
@@ -13,7 +13,7 @@ KambiCare is a community health outreach management and referral tracking platfo
                                   | HTTPS / REST (JWT Bearer)
                                   v
 +------------------------------------------------------------------+
-|                           KambiCare API                          |
+|                           CampCare API                          |
 |                                                                  |
 |   [Interfaces / HTTP]                                            |
 |   - Auth Router (/auth/login, /auth/me)                          |

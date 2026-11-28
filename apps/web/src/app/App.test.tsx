@@ -10,7 +10,7 @@ describe("app shell and routing", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Follow-up queue" })).toBeInTheDocument();
     expect(screen.getByText("/queue/today")).toBeInTheDocument();
-    expect(document.title).toBe("Follow-up queue · Kambi Care");
+    expect(document.title).toBe("Follow-up queue · Camp Care");
   });
 
   it("navigates to Patients from the main navigation", async () => {

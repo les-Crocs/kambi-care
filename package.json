@@ -1,5 +1,5 @@
 {
-  "name": "kambi-care",
+  "name": "camp-care",
   "private": true,
   "description": "Follow-up coordination for patients referred at community health camps (Claude Impact Lab: Health, Track 2).",
   "workspaces": [

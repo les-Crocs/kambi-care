@@ -201,7 +201,7 @@ export class ReferralApplicationService {
             recipientName: `${patient.firstName} ${patient.lastName}`,
             language: input.templateLanguage || patient.preferredLanguage,
             templateType: "REFERRAL_FOLLOW_UP",
-            variables: { clinicName: "Kambi Care Outreach" },
+            variables: { clinicName: "Camp Care Outreach" },
           });
         }
       }

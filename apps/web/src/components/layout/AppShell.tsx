@@ -7,7 +7,7 @@ function Brand() {
     <div className="flex items-center gap-2.5">
       <img src="/favicon.svg" alt="" className="size-8 rounded-md" />
       <div className="leading-tight">
-        <p className="text-sm font-semibold text-white">Kambi Care</p>
+        <p className="text-sm font-semibold text-white">Camp Care</p>
         <p className="text-xs text-navy-200">Camp follow-up</p>
       </div>
     </div>

@@ -34,7 +34,7 @@ describe("Server Restart Persistence (PostgreSQL)", () => {
     // Login as coordinator
     const loginRes1 = await request(serverInstance1.app)
       .post("/auth/login")
-      .send({ email: "coordinator@kambicare.org", password: "Password123!" });
+      .send({ email: "coordinator@campcare.org", password: "Password123!" });
     const token1 = loginRes1.body.token;
 
     // Create a new patient on server 1
@@ -75,7 +75,7 @@ describe("Server Restart Persistence (PostgreSQL)", () => {
     // Login on server 2
     const loginRes2 = await request(serverInstance2.app)
       .post("/auth/login")
-      .send({ email: "coordinator@kambicare.org", password: "Password123!" });
+      .send({ email: "coordinator@campcare.org", password: "Password123!" });
     const token2 = loginRes2.body.token;
 
     // Verify patient created on server 1 is retrieved on server 2

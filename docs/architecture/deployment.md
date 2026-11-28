@@ -1,7 +1,7 @@
 # Deployment and Operations Guide
 
 ## Overview
-This document covers containerization, local development, environment configuration, and hosted pilot deployment for the KambiCare API.
+This document covers containerization, local development, environment configuration, and hosted pilot deployment for the CampCare API.
 
 ---
 
@@ -67,12 +67,12 @@ await runner.runMigrations();
 ## 5. Backups and Disaster Recovery
 ### Creating a Backup
 ```bash
-docker exec -t kambi-care-db pg_dump -U kambicare -d kambi_care -F c -b -v -f /tmp/kambi_care_backup.dump
-docker cp kambi-care-db:/tmp/kambi_care_backup.dump ./backups/
+docker exec -t camp-care-db pg_dump -U campcare -d camp_care -F c -b -v -f /tmp/camp_care_backup.dump
+docker cp camp-care-db:/tmp/camp_care_backup.dump ./backups/
 ```
 
 ### Restoring from Backup
 ```bash
-docker cp ./backups/kambi_care_backup.dump kambi-care-db:/tmp/kambi_care_backup.dump
-docker exec -t kambi-care-db pg_restore -U kambicare -d kambi_care -v /tmp/kambi_care_backup.dump --clean
+docker cp ./backups/camp_care_backup.dump camp-care-db:/tmp/camp_care_backup.dump
+docker exec -t camp-care-db pg_restore -U campcare -d camp_care -v /tmp/camp_care_backup.dump --clean
 ```

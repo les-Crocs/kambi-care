@@ -3,17 +3,17 @@ version: "3.8"
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: kambi-care-db
+    container_name: camp-care-db
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-kambicare}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kambicare_secret_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-kambi_care}
+      POSTGRES_USER: ${POSTGRES_USER:-campcare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campcare_secret_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-camp_care}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kambicare} -d ${POSTGRES_DB:-kambi_care}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-campcare} -d ${POSTGRES_DB:-camp_care}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,15 +23,15 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    container_name: kambi-care-api
+    container_name: camp-care-api
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       PORT: 3000
       STORAGE_DRIVER: postgres
-      DATABASE_URL: postgres://${POSTGRES_USER:-kambicare}:${POSTGRES_PASSWORD:-kambicare_secret_dev}@postgres:5432/${POSTGRES_DB:-kambi_care}
-      JWT_SECRET: ${JWT_SECRET:-kambi-care-pilot-jwt-secret-string-min-32-chars}
+      DATABASE_URL: postgres://${POSTGRES_USER:-campcare}:${POSTGRES_PASSWORD:-campcare_secret_dev}@postgres:5432/${POSTGRES_DB:-camp_care}
+      JWT_SECRET: ${JWT_SECRET:-camp-care-pilot-jwt-secret-string-min-32-chars}
     ports:
       - "3000:3000"
     restart: unless-stopped

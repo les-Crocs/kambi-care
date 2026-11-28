@@ -1,5 +1,5 @@
 -- Migration: 001_initial_schema.sql
--- KambiCare Core Relational Schema
+-- CampCare Core Relational Schema
 
 CREATE TABLE IF NOT EXISTS users (
   id VARCHAR(64) PRIMARY KEY,

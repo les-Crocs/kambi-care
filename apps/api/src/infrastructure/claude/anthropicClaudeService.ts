@@ -23,7 +23,7 @@ export class AnthropicClaudeService implements IClaudeService {
   ): Promise<{ draft: string; language: string; model: string }> {
     if (this.apiKey) {
       try {
-        const prompt = `You are an AI assistant for KambiCare, a health camp referral management system in Kenya.
+        const prompt = `You are an AI assistant for CampCare, a health camp referral management system in Kenya.
 Task: Draft a respectful, clear, and reassuring SMS/message for patient follow-up.
 Recipient Name: ${params.patientName}
 Language: ${params.language === "sw" ? "Kiswahili" : "English"}
@@ -71,7 +71,7 @@ Guidelines:
 
     if (this.apiKey) {
       try {
-        const prompt = `You are Claude, an AI healthcare operations assistant for KambiCare in Nairobi, Kenya.
+        const prompt = `You are Claude, an AI healthcare operations assistant for CampCare in Nairobi, Kenya.
 Task: Provide a concise administrative summary (2-3 sentences) and recommended next operational action for staff.
 Referral ID: ${params.referralId}
 Service Line: ${params.serviceLine}
@@ -118,7 +118,7 @@ Format your response as valid JSON with keys:
   ): Promise<{ insights: string; recommendations: string[]; model: string }> {
     if (this.apiKey) {
       try {
-        const prompt = `You are Claude, executive health operations researcher for KambiCare outreach camps.
+        const prompt = `You are Claude, executive health operations researcher for CampCare outreach camps.
 Analyze these camp follow-up metrics:
 - Total Referrals: ${params.totalReferrals}
 - Contacted: ${params.contactedCount} (${params.totalReferrals > 0 ? Math.round((params.contactedCount / params.totalReferrals) * 100) : 0}%)

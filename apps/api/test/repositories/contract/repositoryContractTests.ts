@@ -322,14 +322,14 @@ export function runRepositoryContractTests(
         await repos.user.create({
           id: "usr-1",
           name: "Alice",
-          email: "alice@kambicare.org",
+          email: "alice@campcare.org",
           passwordHash: "hash123",
           role: Role.CLINICIAN,
           isActive: true,
           createdAt: new Date(),
         });
 
-        const byEmail = await repos.user.findByEmail("ALICE@KAMBICARE.ORG");
+        const byEmail = await repos.user.findByEmail("ALICE@CAMPCARE.ORG");
         expect(byEmail).not.toBeNull();
         expect(byEmail?.name).toBe("Alice");
 
@@ -337,7 +337,7 @@ export function runRepositoryContractTests(
           repos.user.create({
             id: "usr-2",
             name: "Alice Clone",
-            email: "alice@kambicare.org",
+            email: "alice@campcare.org",
             passwordHash: "hash456",
             role: Role.SUPERVISOR,
             isActive: true,

@@ -5,9 +5,9 @@ const instance = createAppInstance();
 
 instance.init().then(() => {
   instance.app.listen(port, () => {
-    console.log(`kambi-care api listening on http://localhost:${port}`);
+    console.log(`camp-care api listening on http://localhost:${port}`);
   });
 }).catch((err) => {
-  console.error("Failed to initialize kambi-care api:", err);
+  console.error("Failed to initialize camp-care api:", err);
   process.exit(1);
 });

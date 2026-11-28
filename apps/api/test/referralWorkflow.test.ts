@@ -24,21 +24,21 @@ describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
       return { token: res.body.token, user: res.body.user };
     };
 
-    const c = await login("coordinator@kambicare.org");
+    const c = await login("coordinator@campcare.org");
     tokenCoordinator = c.token;
 
-    const cl = await login("clinician@kambicare.org");
+    const cl = await login("clinician@campcare.org");
     tokenClinician = cl.token;
 
-    const o1 = await login("officer1@kambicare.org");
+    const o1 = await login("officer1@campcare.org");
     tokenOfficer1 = o1.token;
     officer1UserId = o1.user.id;
 
-    const o2 = await login("officer2@kambicare.org");
+    const o2 = await login("officer2@campcare.org");
     tokenOfficer2 = o2.token;
     officer2UserId = o2.user.id;
 
-    const s = await login("supervisor@kambicare.org");
+    const s = await login("supervisor@campcare.org");
     tokenSupervisor = s.token;
   });
 

@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-KambiCare coordinates post-camp patient follow-ups and clinic referrals for community health camps. To prevent vendor lock-in, ensure rigorous testability without requiring external infrastructure for every unit test, and maintain separation between clinical domain logic and HTTP/database frameworks, we need an architectural pattern that isolates the core domain.
+CampCare coordinates post-camp patient follow-ups and clinic referrals for community health camps. To prevent vendor lock-in, ensure rigorous testability without requiring external infrastructure for every unit test, and maintain separation between clinical domain logic and HTTP/database frameworks, we need an architectural pattern that isolates the core domain.
 
 ## Decision
 We adopt Hexagonal Architecture (Ports and Adapters) paired with Domain-Driven Design (DDD):

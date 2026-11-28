@@ -23,9 +23,9 @@ describe("Claude AI Healthcare Operations Assistant", () => {
       return res.body.token;
     };
 
-    tokenCoordinator = await login("coordinator@kambicare.org");
-    tokenOfficer = await login("officer1@kambicare.org");
-    tokenClinician = await login("clinician@kambicare.org");
+    tokenCoordinator = await login("coordinator@campcare.org");
+    tokenOfficer = await login("officer1@campcare.org");
+    tokenClinician = await login("clinician@campcare.org");
 
     // Seed test patient
     const patRes = await request(app)

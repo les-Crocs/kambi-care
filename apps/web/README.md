@@ -1,6 +1,6 @@
 # apps/web
 
-Front-end web client for Kambi Care (Claude Impact Lab: Health, Track 2).
+Front-end web client for Camp Care (Claude Impact Lab: Health, Track 2).
 
 ## Tech Stack
 - **Framework**: React 19 + TypeScript

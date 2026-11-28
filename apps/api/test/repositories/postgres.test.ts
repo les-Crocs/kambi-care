@@ -15,7 +15,7 @@ const { Pool } = pg;
 // Use test connection string (fallback to local socket if available)
 const connectionString =
   process.env.TEST_DATABASE_URL ||
-  "postgresql://skywalker@%2Ftmp%2Fpgsocket:54339/kambi_care_test";
+  "postgresql://skywalker@%2Ftmp%2Fpgsocket:54339/camp_care_test";
 
 const pool = new Pool({
   connectionString,
