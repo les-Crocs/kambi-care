@@ -1,0 +1,25 @@
+name: Main push guard
+
+# Private repos on the free GitHub plan cannot enforce branch protection,
+# so this workflow detects pushes to main by anyone other than the owner.
+# It cannot undo a push: the failed run is the alarm, and the bad commit
+# must be reverted by the owner.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow only the owner to push to main
+        env:
+          PUSHER: ${{ github.actor }}
+          ALLOWED: VictorBK
+        run: |
+          if [ "$PUSHER" != "$ALLOWED" ]; then
+            echo "::error::Push to main by '$PUSHER' is not allowed. Only $ALLOWED may push to main. Revert the commit and open a PR instead."
+            exit 1
+          fi
+          echo "Push by $PUSHER is allowed."
