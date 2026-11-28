@@ -71,7 +71,17 @@ Status legend: **Live** = implemented and verified with automated tests.
 
 ---
 
-## 6. Audit Logs
+## 6. Claude AI Healthcare Operations Assistant
+
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `POST` | `/claude/draft-message` | Live | Drafts culturally tailored English/Kiswahili SMS (`{ referralId, templateType?, language? }`) | Staff (`FOLLOW_UP_OFFICER`, `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR`) |
+| `POST` | `/claude/summarize-referral` | Live | Executive administrative overview: what happened last and next operational action (`{ referralId }`) | All authenticated staff |
+| `GET` | `/claude/operational-insights` | Live | Camp manager outreach bottleneck analysis and actionable recommendations | `CAMP_COORDINATOR`, `SUPERVISOR` |
+
+---
+
+## 7. Audit Logs
 
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
