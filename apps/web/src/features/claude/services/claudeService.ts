@@ -12,7 +12,7 @@ export interface DraftMessageResponse {
   language: string;
   channel: string;
   clinicalSafetyNotes?: string;
-  generatedByAi: boolean;
+  isAutomated?: boolean;
 }
 
 export function draftClaudeMessage(

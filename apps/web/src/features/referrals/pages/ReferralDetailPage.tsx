@@ -98,7 +98,7 @@ export function ReferralDetailPage() {
       });
       setClaudeDraft(res.draft);
     } catch {
-      setClaudeError("Unable to draft AI message. Please check server connectivity.");
+      setClaudeError("Unable to draft message. Please check server connectivity.");
     } finally {
       setIsDrafting(false);
     }
@@ -305,7 +305,7 @@ export function ReferralDetailPage() {
             <Card className="p-5 space-y-4 border-teal-200 bg-teal-50/20">
               <div className="flex items-center gap-2">
                 <span className="flex size-7 items-center justify-center rounded-full bg-teal-700 text-white text-xs font-bold">
-                  AI
+                  SMS
                 </span>
                 <h2 className="text-base font-semibold text-navy-950">Claude Assistant</h2>
               </div>
