@@ -36,6 +36,9 @@ import { ReferralApplicationService } from "./application/services/referralAppli
 import { PatientApplicationService } from "./application/services/patientApplicationService.js";
 import { CampApplicationService } from "./application/services/campApplicationService.js";
 import { SlotApplicationService } from "./application/services/slotApplicationService.js";
+import { ClaudeApplicationService } from "./application/services/claudeApplicationService.js";
+import { IClaudeService } from "./application/ports/claudeService.js";
+import { AnthropicClaudeService } from "./infrastructure/claude/anthropicClaudeService.js";
 
 import { createAuthRouter } from "./interfaces/http/routes/authRoutes.js";
 import { createReferralRouter } from "./interfaces/http/routes/referralRoutes.js";
@@ -43,6 +46,7 @@ import { createPatientRouter } from "./interfaces/http/routes/patientRoutes.js";
 import { createCampRouter } from "./interfaces/http/routes/campRoutes.js";
 import { createSlotRouter } from "./interfaces/http/routes/slotRoutes.js";
 import { createAuditRouter } from "./interfaces/http/routes/auditRoutes.js";
+import { createClaudeRouter } from "./interfaces/http/routes/claudeRoutes.js";
 import { errorHandler } from "./interfaces/http/middlewares/errorHandler.js";
 import { requestLogger } from "./interfaces/http/middlewares/requestLogger.js";
 
@@ -58,6 +62,7 @@ export interface AppDependencies {
   tokenService?: ITokenService;
   passwordService?: IPasswordService;
   notificationService?: INotificationService;
+  claudeService?: IClaudeService;
 }
 
 export interface AppInstance {
@@ -68,6 +73,7 @@ export interface AppInstance {
     patient: PatientApplicationService;
     camp: CampApplicationService;
     slot: SlotApplicationService;
+    claude: ClaudeApplicationService;
   };
   repositories: {
     patient: IPatientRepository;
@@ -130,6 +136,7 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
   const passwordService = deps.passwordService || new CryptoPasswordService();
   const notificationService =
     deps.notificationService || new StubNotificationService();
+  const claudeService = deps.claudeService || new AnthropicClaudeService();
 
   const authService = new AuthApplicationService(
     repositories.user,
@@ -154,6 +161,13 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     repositories.audit
   );
   const slotService = new SlotApplicationService(repositories.slot);
+  const claudeAppService = new ClaudeApplicationService(
+    claudeService,
+    repositories.referral,
+    repositories.patient,
+    repositories.slot,
+    repositories.user
+  );
 
   const app = express();
   app.use(express.json());
@@ -171,6 +185,7 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
   app.use("/", createCampRouter(campService, tokenService));
   app.use("/", createSlotRouter(slotService, tokenService));
   app.use("/", createAuditRouter(repositories.audit, tokenService));
+  app.use("/", createClaudeRouter(claudeAppService, tokenService));
 
   // Error handling middleware
   app.use(errorHandler);
@@ -192,6 +207,7 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
       patient: patientService,
       camp: campService,
       slot: slotService,
+      claude: claudeAppService,
     },
     repositories,
     init,
