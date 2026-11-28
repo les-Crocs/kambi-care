@@ -1,0 +1,17 @@
+{
+  "name": "kambi-care",
+  "private": true,
+  "description": "Follow-up coordination for patients referred at community health camps (Claude Impact Lab: Health, Track 2).",
+  "workspaces": [
+    "apps/api"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "typecheck": "npm run typecheck --workspace apps/api",
+    "test": "npm run test --workspace apps/api",
+    "build": "npm run build --workspace apps/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
