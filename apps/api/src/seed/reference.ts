@@ -114,15 +114,15 @@ export const LAST_NAMES = [
   "Mohamed", "Abdi", "Ali", "Wafula",
 ];
 
-export type StaffRole = "CAMP_COORDINATOR" | "FRONT_DESK" | "FOLLOW_UP_OFFICER" | "CLINICIAN" | "SUPERVISOR";
-
-export const STAFF: readonly { id: string; name: string; role: StaffRole }[] = [
-  { id: "S-01", name: "Grace Wanjiru", role: "FRONT_DESK" },
-  { id: "S-02", name: "Brian Otieno", role: "FOLLOW_UP_OFFICER" },
-  { id: "S-03", name: "Mercy Achieng", role: "FOLLOW_UP_OFFICER" },
-  { id: "S-04", name: "Samuel Kiprono", role: "CAMP_COORDINATOR" },
-  { id: "S-05", name: "Dr Amina Hassan", role: "CLINICIAN" },
-  { id: "S-06", name: "Lucy Njeri", role: "SUPERVISOR" },
+// Same IDs as the default users seeded by authApplicationService.seedDefaultUsers(),
+// so seed records point at real backend accounts.
+export const STAFF: readonly { id: string; name: string; role: string }[] = [
+  { id: "usr-coordinator-01", name: "Faith Mutua", role: "CAMP_COORDINATOR" },
+  { id: "usr-clinician-01", name: "Dr. Peter Kamau", role: "CLINICIAN" },
+  { id: "usr-frontdesk-01", name: "Amina Hassan", role: "FRONT_DESK" },
+  { id: "usr-officer-01", name: "Grace Achieng", role: "FOLLOW_UP_OFFICER" },
+  { id: "usr-officer-02", name: "John Mwangi", role: "FOLLOW_UP_OFFICER" },
+  { id: "usr-supervisor-01", name: "Samuel Ochieng", role: "SUPERVISOR" },
 ];
 
 // Clinic hours used for appointment slots (Nairobi local time, 24h).

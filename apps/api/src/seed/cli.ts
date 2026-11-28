@@ -1,7 +1,7 @@
-// Prints fictional seed data as JSON (default) or one-row-per-referral CSV.
+// Prints fictional seed data as JSON (default) or one row per referral as CSV.
 // Usage:
-//   npm run seed:print --workspace apps/api -- --count 800 --seed 2026 > seed.json
-//   npx tsx apps/api/src/seed/cli.ts --format csv --count 800 > seed-data.csv
+//   npm run seed:print --workspace apps/api -- --count 3000 --seed 2026 > seed.json
+//   npx tsx apps/api/src/seed/cli.ts --format csv --count 3000 > seed-data.csv
 import { generateSeed, type SeedData } from "./generate.js";
 
 function argValue(name: string): string | undefined {
@@ -18,26 +18,33 @@ function csvCell(value: unknown): string {
 export function toCsv(data: SeedData): string {
   const patients = new Map(data.patients.map((p) => [p.id, p]));
   const camps = new Map(data.camps.map((c) => [c.id, c]));
+  const slots = new Map(data.slots.map((s) => [s.id, s]));
   const staffName = new Map(data.staff.map((s) => [s.id, s.name]));
+  const attempts = new Map<string, typeof data.contactAttempts>();
+  for (const a of data.contactAttempts) {
+    attempts.set(a.referralId, [...(attempts.get(a.referralId) ?? []), a]);
+  }
 
   const header = [
-    "referral_id", "service_line", "reason", "priority", "status", "next_action",
-    "referred_on", "due_on", "owner", "patient_id", "patient_name", "sex", "age_years",
-    "county", "phone", "language", "camp_id", "camp_name", "facility",
-    "attempt_count", "last_attempt_at", "last_outcome", "booking_at", "attended",
+    "referral_id", "service_line", "reason", "priority", "status", "next_action_due_on",
+    "created_at", "assigned_officer", "patient_id", "patient_number", "patient_name", "gender",
+    "age", "phone", "preferred_language", "consent_to_contact", "camp_id", "camp_name",
+    "location", "facility", "attempt_count", "last_attempt_at", "last_outcome", "appointment_start",
   ];
 
   const rows = data.referrals.map((r) => {
     const p = patients.get(r.patientId)!;
     const c = camps.get(r.campId)!;
-    const last = r.contactAttempts[r.contactAttempts.length - 1];
+    const history = attempts.get(r.id) ?? [];
+    const last = history[history.length - 1];
+    const slot = r.appointmentId ? slots.get(r.appointmentId) : undefined;
     return [
-      r.id, r.serviceLine, r.reason, r.priority, r.status, r.nextAction ?? "",
-      r.referredOn, r.dueOn, r.ownerId ? staffName.get(r.ownerId) ?? "" : "Unowned",
-      p.id, p.fullName, p.sex, p.ageYears, p.county, p.phone, p.language,
-      c.id, c.name, c.facility,
-      r.contactAttempts.length, last?.at ?? "", last?.outcome ?? "",
-      r.booking?.at ?? "", r.booking?.attended ?? "",
+      r.id, r.serviceLine, r.reason, r.priority, r.status, r.nextActionDueOn ?? "",
+      r.createdAt, r.assignedOfficerId ? staffName.get(r.assignedOfficerId) ?? "" : "Unassigned",
+      p.id, p.patientNumber, `${p.firstName} ${p.lastName}`, p.gender,
+      p.age, p.phoneNumber, p.preferredLanguage, p.consentToContact,
+      c.id, c.name, c.location, c.facilityName,
+      history.length, last?.createdAt ?? "", last?.outcome ?? "", slot?.startTime ?? "",
     ].map(csvCell).join(",");
   });
 
