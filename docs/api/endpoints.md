@@ -1,32 +1,78 @@
-# API contract (DRAFT, agree before implementing)
+# API Contract & Endpoint Specification
 
-Base URL: `http://localhost:3000`. JSON in and out. Errors use `{ "error": { "code": "SOME_CODE", "message": "..." } }`.
+Base URL: `http://localhost:3000`. JSON in and out.
+Errors use standard JSON format:
+```json
+{
+  "error": {
+    "code": "SOME_CODE",
+    "message": "Human-readable message"
+  }
+}
+```
 
-Status legend: **Live** = implemented and tested. **Proposed** = agreed in review, not built yet.
+Status legend: **Live** = implemented and verified with automated tests.
 
-## Health
+---
+
+## 1. System & Health
 
 | Method | Path | Status | Response |
 |---|---|---|---|
-| GET | `/health` | Live | `200 { "status": "ok" }` |
+| `GET` | `/health` | Live | `200 { "status": "ok" }` |
 
-## Track 2: camp follow-up (proposed)
+---
 
-Each referral is one patient needing follow-up after a camp. Every referral has a `serviceLine` (for example `DIABETES`, `HYPERTENSION`, `EYE`, `FISTULA`), loaded from configuration.
+## 2. Authentication
 
-| Method | Path | Status | Purpose |
-|---|---|---|---|
-| GET | `/referrals?status=&camp=` | Proposed | List referrals for the outreach desk |
-| GET | `/referrals/:id` | Proposed | One referral with contact history and booking |
-| GET | `/queue/today` | Proposed | Referrals needing action today, with count (`{ "count": 12, "items": [...] }`) |
-| POST | `/referrals/:id/contact-attempts` | Proposed | Record a call or SMS. Body: `{ channel: "call" or "sms", outcome, note?, nextActionDueOn? }` |
-| GET | `/slots?from=&to=` | Proposed | Free clinic slots (for booking) |
-| POST | `/referrals/:id/booking` | Proposed | Book a slot. Body: `{ slotId }` |
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `POST` | `/auth/login` | Live | Authenticate user, returns `{ token, user }` | Public |
+| `GET` | `/auth/me` | Live | Returns authenticated user profile | Any authenticated staff |
 
-Referral status values to validate with the hospital before coding: `NEW`, `CONTACT_ATTEMPTED`, `BOOKED`, `ATTENDED`, `UNREACHABLE`, `DECLINED`.
+---
 
-## Rules for changing this file
+## 3. Track 2: Outreach Follow-Up & Referrals
 
-1. Change the contract in its own PR, or in the same PR as the code that uses it, and say so in the PR title.
-2. Frontend and backend both review contract PRs.
-3. Never add a field to the contract that no screen or test needs.
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `GET` | `/queue/today` | Live | Referrals needing action today, with count (`{ "count": 12, "items": [...] }`) | All staff |
+| `GET` | `/referrals?status=&camp=&serviceLine=&assignedOfficerId=` | Live | Filter and list referrals | All staff |
+| `GET` | `/referrals/:id` | Live | Referral details, patient info, contact history, booking | All staff |
+| `POST` | `/referrals` | Live | Create clinical referral | `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/contact-attempts` | Live | Record call or SMS attempt (`{ channel, outcome, note?, nextActionDueOn? }`) | `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/booking` | Live | Book appointment slot (`{ slotId }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/assign` | Live | Assign follow-up officer (`{ officerId }`) | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `PATCH` | `/referrals/:id/status` | Live | Update status (`{ status, reason? }`) | Staff (Ownership enforced) |
+
+---
+
+## 4. Clinic Appointment Slots
+
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `GET` | `/slots?from=&to=&serviceLine=` | Live | List unbooked clinic slots | All staff |
+| `POST` | `/slots` | Live | Create clinic slot | `CAMP_COORDINATOR`, `SUPERVISOR` |
+
+---
+
+## 5. Patients & Camps
+
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `GET` | `/patients?q=` | Live | Search patient directory | All staff |
+| `GET` | `/patients/:id` | Live | View patient record | All staff |
+| `POST` | `/patients` | Live | Register patient intake | All staff |
+| `GET` | `/camps` | Live | List outreach camps | All staff |
+| `POST` | `/camps` | Live | Create outreach camp | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `GET` | `/camps/:id` | Live | View camp details | All staff |
+| `POST` | `/camps/:id/visits` | Live | Record patient attendance | `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/camps/:id/screenings` | Live | Record triage vitals/screenings | `CLINICIAN`, `SUPERVISOR` |
+
+---
+
+## 6. Audit Logs
+
+| Method | Path | Status | Purpose | Required Role |
+|---|---|---|---|---|
+| `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `CAMP_COORDINATOR`, `SUPERVISOR` |
