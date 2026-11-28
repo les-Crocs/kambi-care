@@ -25,6 +25,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
+# Give the unprivileged node user ownership of the app folder before switching users
+RUN chown node:node /app
+
 # Security: Run as unprivileged node user
 USER node
 
