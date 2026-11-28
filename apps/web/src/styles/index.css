@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Clinical, restrained palette:
+ *   navy  – primary navigation and headings
+ *   teal  – primary actions and focus (Tailwind default teal)
+ *   amber – approaching deadlines (Tailwind default amber)
+ *   red   – overdue / critical (Tailwind default red)
+ *   slate – surfaces and secondary text (Tailwind default slate)
+ *
+ * System fonts only: the app must work on a closed network with no
+ * third-party requests at runtime.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif;
+
+  --color-navy-50: #eef3fa;
+  --color-navy-100: #d6e1f0;
+  --color-navy-200: #aec3e0;
+  --color-navy-300: #7f9dc9;
+  --color-navy-400: #5578ad;
+  --color-navy-500: #3a5c91;
+  --color-navy-600: #2c4876;
+  --color-navy-700: #213a60;
+  --color-navy-800: #172c4b;
+  --color-navy-900: #10223d;
+  --color-navy-950: #0b1f3a;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
