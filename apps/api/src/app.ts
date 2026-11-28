@@ -6,6 +6,7 @@ import { IReferralRepository } from "./application/ports/referralRepository.js";
 import { IAppointmentSlotRepository } from "./application/ports/appointmentSlotRepository.js";
 import { IUserRepository } from "./application/ports/userRepository.js";
 import { IAuditLogRepository } from "./application/ports/auditLogRepository.js";
+import { loadDemoData } from "./seed/loadDemoData.js";
 import { ITokenService, IPasswordService } from "./application/ports/authService.js";
 import { INotificationService } from "./application/ports/notificationService.js";
 
@@ -197,6 +198,11 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     }
     await authService.seedDefaultUsers();
     await slotService.seedSampleSlots();
+    // Fictional demo data, in-memory only. Enable with DEMO_DATA=1.
+    if (!isPostgres && process.env.DEMO_DATA === "1") {
+      const summary = await loadDemoData(repositories);
+      console.log(`Loaded demo data: ${JSON.stringify(summary)}`);
+    }
   };
 
   return {
