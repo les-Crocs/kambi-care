@@ -1,0 +1,36 @@
+date,camps,referrals,ailments,counties,facilities
+2026-07-06,2,149,CHILD_NUTRITION | EYE,Nyeri | Nairobi,Mukurweini Demo Health Centre | Kibera Demo Health Centre
+2026-07-07,2,133,ANAEMIA | HYPERTENSION,Nairobi | Nakuru,Kibera Demo Health Centre | Kaptembwo Demo Health Centre
+2026-07-08,1,81,MENTAL_HEALTH,Nakuru,Kaptembwo Demo Health Centre
+2026-07-09,1,66,MATERNAL_HEALTH,Mombasa,Bamburi Demo Health Centre
+2026-07-11,1,75,ORTHOPAEDIC,Nyeri,Karatina Demo Health Centre
+2026-07-15,1,77,MATERNAL_HEALTH,Kisumu,Nyalenda Demo Health Centre
+2026-07-22,1,77,CHILD_NUTRITION,Nakuru,Kaptembwo Demo Health Centre
+2026-07-24,2,164,ORTHOPAEDIC | CHILD_NUTRITION,Nairobi | Mombasa,Mathare Demo Health Centre | Likoni Demo Health Centre
+2026-07-30,1,77,CHILD_NUTRITION,Kisumu,Nyalenda Demo Health Centre
+2026-07-31,1,75,TB_SCREENING,Kakamega,Shinyalu Demo Health Centre
+2026-08-03,1,78,ANAEMIA,Meru,Maua Demo Health Centre
+2026-08-21,1,77,DENTAL,Kiambu,Kiambu Town Demo Health Centre
+2026-08-24,3,249,DIABETES | ORTHOPAEDIC | CHILD_NUTRITION,Nakuru | Kilifi | Mombasa,Kaptembwo Demo Health Centre | Malindi Demo Health Centre | Likoni Demo Health Centre
+2026-08-26,1,76,HEARING,Kakamega,Shinyalu Demo Health Centre
+2026-08-28,1,59,DIABETES,Nairobi,Kayole Demo Health Centre
+2026-09-03,1,63,HEARING,Kilifi,Malindi Demo Health Centre
+2026-09-08,1,84,CERVICAL_SCREENING,Kakamega,Lurambi Demo Health Centre
+2026-09-09,1,71,ANAEMIA,Kakamega,Lurambi Demo Health Centre
+2026-09-13,1,70,FISTULA,Nyeri,Karatina Demo Health Centre
+2026-09-24,1,90,DIABETES,Meru,Nkubu Demo Health Centre
+2026-09-25,1,69,MENTAL_HEALTH,Kiambu,Kiambu Town Demo Health Centre
+2026-09-29,1,58,HEARING,Meru,Maua Demo Health Centre
+2026-10-04,1,62,EYE,Kiambu,Ruiru Demo Health Centre
+2026-10-12,1,82,FISTULA,Meru,Maua Demo Health Centre
+2026-10-16,1,80,DIABETES,Mombasa,Likoni Demo Health Centre
+2026-10-23,1,73,TB_SCREENING,Kilifi,Kilifi Town Demo Health Centre
+2026-10-25,1,69,HIV_TESTING,Kilifi,Malindi Demo Health Centre
+2026-10-26,1,70,EYE,Meru,Maua Demo Health Centre
+2026-10-28,1,75,MATERNAL_HEALTH,Nakuru,Kaptembwo Demo Health Centre
+2026-11-01,1,67,MENTAL_HEALTH,Mombasa,Bamburi Demo Health Centre
+2026-11-04,1,87,ORTHOPAEDIC,Kisumu,Manyatta Demo Health Centre
+2026-11-08,1,80,EYE,Kiambu,Ruiru Demo Health Centre
+2026-11-13,1,68,ORTHOPAEDIC,Kisumu,Manyatta Demo Health Centre
+2026-11-14,1,75,HYPERTENSION,Kiambu,Kiambu Town Demo Health Centre
+2026-11-19,1,94,TB_SCREENING,Mombasa,Bamburi Demo Health Centre
