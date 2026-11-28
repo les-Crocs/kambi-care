@@ -120,7 +120,7 @@ describe("End-to-End Hospital & Outreach Flow", () => {
     expect(attemptRes.body.referral.status).toBe("UNREACHABLE");
     expect(attemptRes.body.attempt.outcome).toBe("NO_ANSWER");
 
-    // 6. Officer requests Claude AI to draft a Kiswahili SMS reminder
+    // 6. Officer requests messaging service to draft a Kiswahili SMS reminder
     const claudeRes = await request(app)
       .post("/claude/draft-message")
       .set("Authorization", `Bearer ${officerToken}`)
