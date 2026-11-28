@@ -47,6 +47,7 @@ export function ReferralDetailPage() {
   const [claudeDraft, setClaudeDraft] = useState<string | null>(null);
   const [isDrafting, setIsDrafting] = useState(false);
   const [claudeError, setClaudeError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["referrals", referralId],
@@ -345,13 +346,14 @@ export function ReferralDetailPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-xs w-full"
+                      className="text-xs w-full text-teal-700 font-medium"
                       onClick={() => {
                         navigator.clipboard?.writeText(claudeDraft);
-                        alert("SMS draft copied to clipboard!");
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
                       }}
                     >
-                      Copy to Clipboard
+                      {copied ? "Copied to Clipboard!" : "Copy to Clipboard"}
                     </Button>
                   </div>
                 )}
