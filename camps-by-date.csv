@@ -1,0 +1,41 @@
+date,camps,referrals,camp_id,camp_name,ailment,county,facility,referrals_at_camp
+2026-07-06,2,149,C-016,Mukurweini Child Nutrition Camp,CHILD_NUTRITION,Nyeri,Mukurweini Demo Health Centre,71
+2026-07-06,2,149,C-012,Kibera Eye Camp,EYE,Nairobi,Kibera Demo Health Centre,78
+2026-07-07,2,133,C-022,Kibera Anaemia Camp,ANAEMIA,Nairobi,Kibera Demo Health Centre,68
+2026-07-07,2,133,C-034,Kaptembwo Blood Pressure Camp,HYPERTENSION,Nakuru,Kaptembwo Demo Health Centre,65
+2026-07-08,1,81,C-006,Kaptembwo Mental Health Camp,MENTAL_HEALTH,Nakuru,Kaptembwo Demo Health Centre,81
+2026-07-09,1,66,C-019,Bamburi Maternal Health Camp,MATERNAL_HEALTH,Mombasa,Bamburi Demo Health Centre,66
+2026-07-11,1,75,C-023,Karatina Orthopaedic Camp,ORTHOPAEDIC,Nyeri,Karatina Demo Health Centre,75
+2026-07-15,1,77,C-036,Nyalenda Maternal Health Camp,MATERNAL_HEALTH,Kisumu,Nyalenda Demo Health Centre,77
+2026-07-22,1,77,C-027,Kaptembwo Child Nutrition Camp,CHILD_NUTRITION,Nakuru,Kaptembwo Demo Health Centre,77
+2026-07-24,2,164,C-026,Mathare Orthopaedic Camp,ORTHOPAEDIC,Nairobi,Mathare Demo Health Centre,95
+2026-07-24,2,164,C-008,Likoni Child Nutrition Camp,CHILD_NUTRITION,Mombasa,Likoni Demo Health Centre,69
+2026-07-30,1,77,C-002,Nyalenda Child Nutrition Camp,CHILD_NUTRITION,Kisumu,Nyalenda Demo Health Centre,77
+2026-07-31,1,75,C-015,Shinyalu TB Screening Camp,TB_SCREENING,Kakamega,Shinyalu Demo Health Centre,75
+2026-08-03,1,78,C-014,Maua Anaemia Camp,ANAEMIA,Meru,Maua Demo Health Centre,78
+2026-08-21,1,77,C-032,Kiambu Town Dental Camp,DENTAL,Kiambu,Kiambu Town Demo Health Centre,77
+2026-08-24,3,249,C-003,Kaptembwo Diabetes Camp,DIABETES,Nakuru,Kaptembwo Demo Health Centre,89
+2026-08-24,3,249,C-020,Malindi Orthopaedic Camp,ORTHOPAEDIC,Kilifi,Malindi Demo Health Centre,77
+2026-08-24,3,249,C-001,Likoni Child Nutrition Camp,CHILD_NUTRITION,Mombasa,Likoni Demo Health Centre,83
+2026-08-26,1,76,C-029,Shinyalu Hearing Camp,HEARING,Kakamega,Shinyalu Demo Health Centre,76
+2026-08-28,1,59,C-037,Kayole Diabetes Camp,DIABETES,Nairobi,Kayole Demo Health Centre,59
+2026-09-03,1,63,C-021,Malindi Hearing Camp,HEARING,Kilifi,Malindi Demo Health Centre,63
+2026-09-08,1,84,C-038,Lurambi Cervical Screening Camp,CERVICAL_SCREENING,Kakamega,Lurambi Demo Health Centre,84
+2026-09-09,1,71,C-039,Lurambi Anaemia Camp,ANAEMIA,Kakamega,Lurambi Demo Health Centre,71
+2026-09-13,1,70,C-033,Karatina Fistula Camp,FISTULA,Nyeri,Karatina Demo Health Centre,70
+2026-09-24,1,90,C-031,Nkubu Diabetes Camp,DIABETES,Meru,Nkubu Demo Health Centre,90
+2026-09-25,1,69,C-010,Kiambu Town Mental Health Camp,MENTAL_HEALTH,Kiambu,Kiambu Town Demo Health Centre,69
+2026-09-29,1,58,C-011,Maua Hearing Camp,HEARING,Meru,Maua Demo Health Centre,58
+2026-10-04,1,62,C-004,Ruiru Eye Camp,EYE,Kiambu,Ruiru Demo Health Centre,62
+2026-10-12,1,82,C-007,Maua Fistula Camp,FISTULA,Meru,Maua Demo Health Centre,82
+2026-10-16,1,80,C-024,Likoni Diabetes Camp,DIABETES,Mombasa,Likoni Demo Health Centre,80
+2026-10-23,1,73,C-025,Kilifi Town TB Screening Camp,TB_SCREENING,Kilifi,Kilifi Town Demo Health Centre,73
+2026-10-25,1,69,C-013,Malindi HIV Testing Camp,HIV_TESTING,Kilifi,Malindi Demo Health Centre,69
+2026-10-26,1,70,C-018,Maua Eye Camp,EYE,Meru,Maua Demo Health Centre,70
+2026-10-28,1,75,C-030,Kaptembwo Maternal Health Camp,MATERNAL_HEALTH,Nakuru,Kaptembwo Demo Health Centre,75
+2026-11-01,1,67,C-040,Bamburi Mental Health Camp,MENTAL_HEALTH,Mombasa,Bamburi Demo Health Centre,67
+2026-11-04,1,87,C-035,Manyatta Orthopaedic Camp,ORTHOPAEDIC,Kisumu,Manyatta Demo Health Centre,87
+2026-11-08,1,80,C-017,Ruiru Eye Camp,EYE,Kiambu,Ruiru Demo Health Centre,80
+2026-11-13,1,68,C-028,Manyatta Orthopaedic Camp,ORTHOPAEDIC,Kisumu,Manyatta Demo Health Centre,68
+2026-11-14,1,75,C-009,Kiambu Town Blood Pressure Camp,HYPERTENSION,Kiambu,Kiambu Town Demo Health Centre,75
+2026-11-19,1,94,C-005,Bamburi TB Screening Camp,TB_SCREENING,Mombasa,Bamburi Demo Health Centre,94
