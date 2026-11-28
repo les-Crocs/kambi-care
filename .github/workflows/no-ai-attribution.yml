@@ -1,0 +1,30 @@
+name: No AI attribution
+
+# Fails any pull request whose commits or description carry AI attribution.
+on:
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check commit messages
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if git log --format=%B "origin/$BASE..HEAD" | grep -iE 'co-authored-by|generated with \[?claude'; then
+            echo "::error::Remove AI attribution from commit messages."
+            exit 1
+          fi
+      - name: Check pull request description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -iE 'co-authored-by|generated with \[?claude'; then
+            echo "::error::Remove AI attribution from the pull request description."
+            exit 1
+          fi
