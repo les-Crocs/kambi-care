@@ -1,3 +1,4 @@
+import { ContactChannel, ContactOutcome, ReferralPriority, ReferralStatus } from "../domain/types.js";
 import { createRng, type Rng } from "./random.js";
 import {
   CLINIC_HOURS,
@@ -12,45 +13,33 @@ import {
   type ServiceLine,
 } from "./reference.js";
 
-export type Priority = "HIGH" | "MEDIUM" | "LOW";
-export type ReferralStatus =
-  | "NEW" | "ASSIGNED" | "CONTACT_ATTEMPTED" | "CONTACTED" | "BOOKED" | "ATTENDED"
-  | "COMPLETED" | "NO_SHOW" | "CANCELLED" | "UNREACHABLE" | "DECLINED" | "ESCALATED";
-export type AttemptOutcome = "REACHED" | "NO_ANSWER" | "WRONG_NUMBER" | "SWITCHED_OFF" | "CALLBACK_REQUESTED";
+// Shapes mirror the backend domain (apps/api/src/domain). Enum values come from domain/types.ts.
 
 export interface Patient {
   id: string;
-  fullName: string;
-  sex: "F" | "M";
-  ageYears: number;
-  county: string;
-  phone: string; // fictional: unallocated +254 000 block
-  language: "en" | "sw";
+  patientNumber: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string; // fictional: unallocated +254 000 block
+  age: number;
+  gender: "M" | "F";
+  preferredLanguage: "en" | "sw";
+  consentToContact: boolean;
+  createdAt: string;
 }
 
 export interface Camp {
   id: string;
   name: string;
+  location: string;
+  serviceLines: ServiceLine[];
+  startDate: string; // YYYY-MM-DD, a one-day camp
+  endDate: string;
+  status: "COMPLETED";
+  createdAt: string;
   county: string;
-  facility: string;
-  focus: ServiceLine;
-  heldOn: string; // YYYY-MM-DD
-}
-
-export interface ContactAttempt {
-  id: string;
-  channel: "CALL" | "SMS";
-  outcome: AttemptOutcome;
-  at: string; // YYYY-MM-DDTHH:00, Nairobi local time
-  staffId: string;
-  note: string;
-}
-
-export interface Booking {
-  slotId: string;
-  facility: string;
-  at: string;
-  attended: boolean | null;
+  facilityId: string;
+  facilityName: string;
 }
 
 export interface Referral {
@@ -59,21 +48,35 @@ export interface Referral {
   campId: string;
   serviceLine: ServiceLine;
   reason: string;
-  priority: Priority;
+  priority: ReferralPriority;
   status: ReferralStatus;
-  referredOn: string;
-  dueOn: string;
-  ownerId: string | null;
-  nextAction: string | null;
-  contactAttempts: ContactAttempt[];
-  booking: Booking | null;
+  assignedOfficerId: string | null;
+  appointmentId: string | null;
+  nextActionDueOn: string | null;
+  createdAt: string;
 }
 
-export interface Slot {
+export interface ContactAttempt {
   id: string;
-  facility: string;
-  at: string;
-  booked: boolean;
+  referralId: string;
+  actorId: string;
+  channel: ContactChannel;
+  outcome: ContactOutcome;
+  note: string;
+  templateLanguage: "en" | "sw";
+  nextActionDueOn: string | null;
+  createdAt: string;
+}
+
+export interface AppointmentSlot {
+  id: string;
+  facilityId: string;
+  facilityName: string;
+  serviceLine: ServiceLine;
+  startTime: string;
+  endTime: string;
+  isBooked: boolean;
+  bookedReferralId: string | null;
 }
 
 export interface SeedData {
@@ -83,7 +86,8 @@ export interface SeedData {
   camps: Camp[];
   patients: Patient[];
   referrals: Referral[];
-  slots: Slot[];
+  contactAttempts: ContactAttempt[];
+  slots: AppointmentSlot[];
 }
 
 export interface GenerateOptions {
@@ -93,26 +97,33 @@ export interface GenerateOptions {
   campCount?: number;
 }
 
-// Share of referrals at each stage. Sums to 1.
-const STAGES: readonly [ReferralStatus, number][] = [
-  ["NEW", 0.12], ["ASSIGNED", 0.10], ["CONTACT_ATTEMPTED", 0.10], ["CONTACTED", 0.12],
-  ["BOOKED", 0.14], ["ATTENDED", 0.08], ["COMPLETED", 0.10], ["NO_SHOW", 0.05],
-  ["CANCELLED", 0.03], ["UNREACHABLE", 0.08], ["DECLINED", 0.04], ["ESCALATED", 0.04],
+// Internal journey stage. Each stage produces a contact history and booking that the
+// backend's own rules turn into a status (see statusFor).
+type Stage =
+  | "UNOWNED" | "ASSIGNED" | "CALLBACK" | "CONTACTED" | "BOOKED" | "ATTENDED"
+  | "CLOSED" | "NO_SHOW" | "CANCELLED" | "UNREACHABLE" | "DECLINED";
+
+const STAGES: readonly [Stage, number][] = [
+  ["UNOWNED", 0.12], ["ASSIGNED", 0.10], ["CALLBACK", 0.08], ["CONTACTED", 0.16],
+  ["BOOKED", 0.14], ["ATTENDED", 0.08], ["CLOSED", 0.10], ["NO_SHOW", 0.05],
+  ["CANCELLED", 0.03], ["UNREACHABLE", 0.10], ["DECLINED", 0.04],
 ];
 
-const NEXT_ACTION: Record<ReferralStatus, string | null> = {
-  NEW: "Assign an owner",
-  ASSIGNED: "Call patient",
-  CONTACT_ATTEMPTED: "Retry contact",
-  CONTACTED: "Offer a clinic slot",
-  BOOKED: "Remind patient of appointment",
-  ATTENDED: "Record clinic outcome",
-  COMPLETED: null,
-  NO_SHOW: "Call to rebook",
-  CANCELLED: null,
-  UNREACHABLE: "Escalate to supervisor",
-  DECLINED: null,
-  ESCALATED: "Supervisor review",
+const OPEN_STATUSES = new Set<ReferralStatus>([
+  ReferralStatus.NEW,
+  ReferralStatus.CONTACT_ATTEMPTED,
+  ReferralStatus.UNREACHABLE,
+]);
+
+const MISS_OUTCOMES = [ContactOutcome.NO_ANSWER, ContactOutcome.BUSY, ContactOutcome.CALLBACK_REQUESTED] as const;
+
+const NOTES: Record<ContactOutcome, readonly string[]> = {
+  [ContactOutcome.REACHED]: ["Patient answered and confirmed details", "Spoke to patient, agreed to visit"],
+  [ContactOutcome.NO_ANSWER]: ["No answer, will retry", "Phone rang out"],
+  [ContactOutcome.BUSY]: ["Line busy, will retry later"],
+  [ContactOutcome.WRONG_NUMBER]: ["Number belongs to someone else", "Wrong number recorded at camp"],
+  [ContactOutcome.DECLINED]: ["Patient declined the referral"],
+  [ContactOutcome.CALLBACK_REQUESTED]: ["Patient asked for a callback this afternoon", "Patient asked to be called later"],
 };
 
 const pad = (n: number, width: number) => String(n).padStart(width, "0");
@@ -134,28 +145,69 @@ function pickWeighted<T>(rng: Rng, weighted: readonly [T, number][]): T {
   return weighted[weighted.length - 1]![0];
 }
 
-function makeReading(line: ServiceLine, rng: Rng): { reason: string; priority: Priority } {
+// Mirrors the backend: a booked referral is BOOKED, attended ones ATTENDED or CLOSED,
+// and contact outcomes move the referral the same way Referral.applyContactAttempt does.
+function statusFor(stage: Stage, booked: boolean): ReferralStatus {
+  switch (stage) {
+    case "UNOWNED":
+    case "ASSIGNED":
+      return ReferralStatus.NEW;
+    case "CALLBACK":
+    case "CONTACTED":
+    case "NO_SHOW":
+      return ReferralStatus.CONTACT_ATTEMPTED;
+    case "BOOKED":
+      return booked ? ReferralStatus.BOOKED : ReferralStatus.CONTACT_ATTEMPTED;
+    case "ATTENDED":
+      return booked ? ReferralStatus.ATTENDED : ReferralStatus.CONTACT_ATTEMPTED;
+    case "CLOSED":
+      return booked ? ReferralStatus.CLOSED : ReferralStatus.CONTACT_ATTEMPTED;
+    case "CANCELLED":
+      return ReferralStatus.CLOSED;
+    case "UNREACHABLE":
+      return ReferralStatus.UNREACHABLE;
+    case "DECLINED":
+      return ReferralStatus.DECLINED;
+  }
+}
+
+function outcomesFor(stage: Stage, rng: Rng): ContactOutcome[] {
+  const misses = () => Array.from({ length: rng.int(0, 2) }, () => rng.pick(MISS_OUTCOMES));
+  switch (stage) {
+    case "UNOWNED":
+    case "ASSIGNED":
+      return [];
+    case "CALLBACK":
+      return [rng.pick([ContactOutcome.CALLBACK_REQUESTED, ContactOutcome.BUSY] as const)];
+    case "UNREACHABLE":
+      return Array.from({ length: 3 }, () =>
+        rng.pick([ContactOutcome.NO_ANSWER, ContactOutcome.WRONG_NUMBER] as const)
+      );
+    case "DECLINED":
+      return [...Array.from({ length: rng.int(0, 1) }, () => rng.pick(MISS_OUTCOMES)), ContactOutcome.DECLINED];
+    default:
+      return [...misses(), ContactOutcome.REACHED];
+  }
+}
+
+type Level = "HIGH" | "MEDIUM" | "LOW";
+
+function makeReading(line: ServiceLine, rng: Rng): { reason: string; level: Level } {
   switch (line) {
     case "DIABETES": {
       const glucose = Math.round((8 + rng.next() * 12) * 10) / 10;
-      return {
-        reason: `Random blood glucose ${glucose.toFixed(1)} mmol/L`,
-        priority: glucose >= 15 ? "HIGH" : "MEDIUM",
-      };
+      return { reason: `Random blood glucose ${glucose.toFixed(1)} mmol/L`, level: glucose >= 15 ? "HIGH" : "MEDIUM" };
     }
     case "HYPERTENSION": {
       const systolic = rng.int(150, 200);
       const diastolic = rng.int(92, 120);
-      return {
-        reason: `Blood pressure ${systolic}/${diastolic} mmHg`,
-        priority: systolic >= 180 ? "HIGH" : "MEDIUM",
-      };
+      return { reason: `Blood pressure ${systolic}/${diastolic} mmHg`, level: systolic >= 180 ? "HIGH" : "MEDIUM" };
     }
     case "EYE": {
       const acuity = rng.pick(["6/12", "6/18", "6/24", "6/36", "6/60"]);
       return {
         reason: `Reduced vision, best corrected acuity ${acuity}`,
-        priority: acuity === "6/36" || acuity === "6/60" ? "HIGH" : "MEDIUM",
+        level: acuity === "6/36" || acuity === "6/60" ? "HIGH" : "MEDIUM",
       };
     }
     case "FISTULA": {
@@ -164,42 +216,15 @@ function makeReading(line: ServiceLine, rng: Rng): { reason: string; priority: P
         reason: urgent
           ? "Continuous leakage; referred for urgent surgical review"
           : "Leakage on examination; referred for surgical review",
-        priority: urgent ? "HIGH" : "MEDIUM",
+        level: urgent ? "HIGH" : "MEDIUM",
       };
     }
     default: {
       const option = rng.pick(LINE_REASONS[line] ?? []);
-      return { reason: option.text, priority: option.priority };
+      return { reason: option.text, level: option.priority };
     }
   }
 }
-
-// Outcome sequence per stage. Used to build contact attempts that match the stage.
-function outcomesFor(stage: ReferralStatus, rng: Rng): AttemptOutcome[] {
-  switch (stage) {
-    case "NEW":
-    case "ASSIGNED":
-      return [];
-    case "CONTACT_ATTEMPTED":
-      return Array.from({ length: rng.int(1, 2) }, () => rng.pick(["NO_ANSWER", "CALLBACK_REQUESTED"] as const));
-    case "UNREACHABLE":
-    case "ESCALATED":
-      return Array.from({ length: 3 }, () => rng.pick(["NO_ANSWER", "SWITCHED_OFF", "WRONG_NUMBER"] as const));
-    default: {
-      // Reached on the final attempt, after one or two misses.
-      const misses = Array.from({ length: rng.int(0, 2) }, () => rng.pick(["NO_ANSWER", "CALLBACK_REQUESTED"] as const));
-      return [...misses, "REACHED"];
-    }
-  }
-}
-
-const NOTES: Record<AttemptOutcome, readonly string[]> = {
-  REACHED: ["Patient answered, confirmed details", "Spoke to patient, agreed to visit", "Patient reached in Kiswahili"],
-  NO_ANSWER: ["No answer, will retry", "Phone rang out", "Voicemail not set up"],
-  WRONG_NUMBER: ["Number belongs to someone else", "Wrong number recorded at camp"],
-  SWITCHED_OFF: ["Phone switched off", "Line not reachable"],
-  CALLBACK_REQUESTED: ["Patient asked for a callback this afternoon", "Patient busy, asked to call later"],
-};
 
 export function generateSeed(options: GenerateOptions = {}): SeedData {
   const seed = options.seed ?? 2026;
@@ -208,137 +233,148 @@ export function generateSeed(options: GenerateOptions = {}): SeedData {
   const campCount = options.campCount ?? 40;
   const rng = createRng(seed);
 
-  const followUpStaff = STAFF.filter((s) => s.role === "FOLLOW_UP_OFFICER" || s.role === "FRONT_DESK");
+  const officers = STAFF.filter((s) => s.role === "FOLLOW_UP_OFFICER");
 
   const camps: Camp[] = Array.from({ length: campCount }, (_, i) => {
     const county = rng.pick(COUNTIES);
     const place = rng.pick(county.places);
     const focus = rng.pick(SERVICE_LINES);
+    const day = addDays(today, -rng.int(10, 150));
     return {
       id: `C-${pad(i + 1, 3)}`,
       name: `${place} ${SERVICE_LINE_LABEL[focus]} Camp`,
+      location: `${place}, ${county.name}`,
+      serviceLines: [focus],
+      startDate: day,
+      endDate: day,
+      status: "COMPLETED",
+      createdAt: `${day}T09:00:00+03:00`,
       county: county.name,
-      facility: `${place} Demo Health Centre`,
-      focus,
-      heldOn: addDays(today, -rng.int(10, 150)),
+      facilityId: `fac-${place.toLowerCase().replace(/\s+/g, "-")}`,
+      facilityName: `${place} Demo Health Centre`,
     };
   });
 
-  const slots = new Map<string, Slot>();
-  const slotFor = (facility: string, date: string, hour: number): Slot => {
-    const at = `${date}T${pad(hour, 2)}:00`;
-    const key = `${facility}|${at}`;
+  const slots = new Map<string, AppointmentSlot>();
+  const slotAt = (camp: Camp, line: ServiceLine, date: string, hour: number): AppointmentSlot => {
+    const startTime = `${date}T${pad(hour, 2)}:00:00+03:00`;
+    const key = `${camp.facilityId}|${line}|${startTime}`;
     let slot = slots.get(key);
     if (!slot) {
-      slot = { id: `SL-${pad(slots.size + 1, 5)}`, facility, at, booked: false };
+      slot = {
+        id: `SL-${pad(slots.size + 1, 5)}`,
+        facilityId: camp.facilityId,
+        facilityName: camp.facilityName,
+        serviceLine: line,
+        startTime,
+        endTime: `${date}T${pad(hour + 1, 2)}:00:00+03:00`,
+        isBooked: false,
+        bookedReferralId: null,
+      };
       slots.set(key, slot);
     }
     return slot;
   };
+  const findFreeSlot = (camp: Camp, line: ServiceLine, date: string): AppointmentSlot | null => {
+    const start = rng.int(0, CLINIC_HOURS.length - 1);
+    for (let k = 0; k < CLINIC_HOURS.length; k++) {
+      const slot = slotAt(camp, line, date, CLINIC_HOURS[(start + k) % CLINIC_HOURS.length]!);
+      if (!slot.isBooked) return slot;
+    }
+    return null;
+  };
 
   const patients: Patient[] = [];
   const referrals: Referral[] = [];
+  const contactAttempts: ContactAttempt[] = [];
   const usedPhones = new Set<string>();
 
   for (let i = 0; i < referralCount; i++) {
     const camp = rng.pick(camps);
-    // A camp runs one service on one day, so every referral from it takes the camp's focus.
-    const serviceLine: ServiceLine = camp.focus;
-
-    // Patient
+    const serviceLine = camp.serviceLines[0]!;
     const profile = LINE_PROFILE[serviceLine];
-    const sex: "F" | "M" = profile.sex === "ANY" ? (rng.chance(0.55) ? "F" : "M") : profile.sex;
-    const ageYears = rng.int(profile.minAge, profile.maxAge);
-    const phone = `+254 000 ${pad(100000 + i, 6)}`; // unallocated block: not a real number
+    const gender: "M" | "F" = profile.sex === "ANY" ? (rng.chance(0.55) ? "F" : "M") : profile.sex;
+    const phone = `+254 000 ${pad(100000 + i, 6)}`;
     if (usedPhones.has(phone)) throw new Error(`duplicate phone ${phone}`);
     usedPhones.add(phone);
+
     const patient: Patient = {
       id: `P-${pad(i + 1, 6)}`,
-      fullName: `${rng.pick(FIRST_NAMES[sex])} ${rng.pick(LAST_NAMES)}`,
-      sex,
-      ageYears,
-      county: camp.county,
-      phone,
-      language: rng.chance(0.4) ? "sw" : "en",
+      patientNumber: `PN-${pad(i + 1, 6)}`,
+      firstName: rng.pick(FIRST_NAMES[gender]),
+      lastName: rng.pick(LAST_NAMES),
+      phoneNumber: phone,
+      age: rng.int(profile.minAge, profile.maxAge),
+      gender,
+      preferredLanguage: rng.chance(0.4) ? "sw" : "en",
+      consentToContact: rng.chance(0.92),
+      createdAt: camp.createdAt,
     };
     patients.push(patient);
 
-    // Clinical reason and priority
+    const referralId = `R-${pad(i + 1, 6)}`;
     const reading = makeReading(serviceLine, rng);
-    const priority: Priority =
-      reading.priority === "MEDIUM" && rng.chance(0.15) ? "LOW" : reading.priority;
+    const priority = reading.level === "HIGH" ? ReferralPriority.URGENT : ReferralPriority.ROUTINE;
+    const dueOn = addDays(camp.startDate, priority === ReferralPriority.URGENT ? 7 : 14);
 
-    const referredOn = camp.heldOn;
-    const dueOn = addDays(referredOn, priority === "HIGH" ? 7 : 14);
-
-    // Stage drives status, attempts and booking, so the record is internally consistent.
     const stage = pickWeighted(rng, STAGES);
-    const outcomes = outcomesFor(stage, rng);
-    const isDeclined = stage === "DECLINED";
-    const status: ReferralStatus = stage;
+    const owned = stage === "ASSIGNED" || (stage !== "UNOWNED" && rng.chance(0.94));
+    const assignedOfficerId = owned ? rng.pick(officers).id : null;
 
-    // Owner: new referrals are unowned; a few owned ones are left unowned on purpose.
-    const ownerId =
-      stage === "NEW" || rng.chance(0.06) ? null : rng.pick(followUpStaff).id;
-
-    // Contact attempts
-    let lastDay = referredOn;
-    const contactAttempts: ContactAttempt[] = outcomes.map((outcome, n) => {
+    let lastDay = camp.startDate;
+    outcomesFor(stage, rng).forEach((outcome, n) => {
       lastDay = earlier(addDays(lastDay, rng.int(1, 3)), today);
-      const hour = rng.int(8, 17);
-      const channel: "CALL" | "SMS" = outcome === "REACHED" ? "CALL" : rng.pick(["CALL", "SMS"] as const);
-      return {
+      const channel =
+        outcome === ContactOutcome.REACHED || outcome === ContactOutcome.DECLINED
+          ? ContactChannel.CALL
+          : rng.pick([ContactChannel.CALL, ContactChannel.SMS] as const);
+      contactAttempts.push({
         id: `A-${pad(i + 1, 6)}-${n + 1}`,
+        referralId,
+        actorId: assignedOfficerId ?? rng.pick(officers).id,
         channel,
         outcome,
-        at: `${lastDay}T${pad(hour, 2)}:00`,
-        staffId: ownerId ?? rng.pick(followUpStaff).id,
         note: rng.pick(NOTES[outcome]),
-      };
+        templateLanguage: patient.preferredLanguage,
+        nextActionDueOn: null,
+        createdAt: `${lastDay}T${pad(rng.int(8, 17), 2)}:00:00+03:00`,
+      });
     });
-    if (isDeclined && contactAttempts.length) {
-      contactAttempts[contactAttempts.length - 1]!.note = "Patient reached, declined referral";
-    }
 
-    // Booking
-    let booking: Booking | null = null;
-    const bookedStages = ["BOOKED", "ATTENDED", "COMPLETED", "NO_SHOW"] as const;
-    if ((bookedStages as readonly string[]).includes(stage)) {
-      const day =
+    let appointmentId: string | null = null;
+    if (stage === "BOOKED" || stage === "ATTENDED" || stage === "CLOSED") {
+      const date =
         stage === "BOOKED"
           ? addDays(today, rng.int(1, 14))
           : earlier(addDays(lastDay, rng.int(1, 5)), addDays(today, -1));
-      const slot = slotFor(camp.facility, day, rng.pick(CLINIC_HOURS));
-      slot.booked = true;
-      booking = {
-        slotId: slot.id,
-        facility: camp.facility,
-        at: slot.at,
-        attended: stage === "BOOKED" ? null : stage !== "NO_SHOW",
-      };
+      const slot = findFreeSlot(camp, serviceLine, date);
+      if (slot) {
+        slot.isBooked = true;
+        slot.bookedReferralId = referralId;
+        appointmentId = slot.id;
+      }
     }
 
+    const status = statusFor(stage, appointmentId !== null);
     referrals.push({
-      id: `R-${pad(i + 1, 6)}`,
+      id: referralId,
       patientId: patient.id,
       campId: camp.id,
       serviceLine,
       reason: reading.reason,
       priority,
       status,
-      referredOn,
-      dueOn,
-      ownerId,
-      nextAction: NEXT_ACTION[status],
-      contactAttempts,
-      booking,
+      assignedOfficerId,
+      appointmentId,
+      nextActionDueOn: OPEN_STATUSES.has(status) ? dueOn : null,
+      createdAt: camp.createdAt,
     });
   }
 
-  // Free future slots at every camp facility, so booking requests have something to pick.
+  // Free future slots at every camp facility, so booking has something to pick.
   for (const camp of camps) {
     for (let d = 1; d <= 14; d++) {
-      for (const hour of CLINIC_HOURS) slotFor(camp.facility, addDays(today, d), hour);
+      for (const hour of CLINIC_HOURS) slotAt(camp, camp.serviceLines[0]!, addDays(today, d), hour);
     }
   }
 
@@ -349,6 +385,7 @@ export function generateSeed(options: GenerateOptions = {}): SeedData {
     camps,
     patients,
     referrals,
-    slots: [...slots.values()].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)),
+    contactAttempts,
+    slots: [...slots.values()].sort((a, b) => (a.startTime < b.startTime ? -1 : a.startTime > b.startTime ? 1 : 0)),
   };
 }
