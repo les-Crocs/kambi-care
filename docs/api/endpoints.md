@@ -86,3 +86,12 @@ Status legend: **Live** = implemented and verified with automated tests.
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
 | `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `CAMP_COORDINATOR`, `SUPERVISOR` |
+
+## Sign-off
+
+Approval means: the routes, fields, status values and role rules in this file are agreed. Changes after approval need a new PR that both teams review.
+
+| Team | Reviewer | Approved (date) |
+|---|---|---|
+| Backend | | |
+| Frontend | | |
