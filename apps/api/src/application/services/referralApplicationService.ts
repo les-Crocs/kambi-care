@@ -172,6 +172,31 @@ export class ReferralApplicationService {
     };
   }
 
+  /**
+   * Outreach summary for the demo dashboard. A referral is uncalled while it is
+   * still NEW: any contact attempt moves it out of NEW (see Referral.applyContactAttempt).
+   */
+  public async getOutreachSummary(now: Date = new Date()): Promise<{
+    openReferrals: number;
+    uncalled: number;
+    uncalledOverdue: number;
+    unownedOpen: number;
+  }> {
+    const all = await this.referralRepo.list();
+    const open = all.filter((r) =>
+      r.status !== ReferralStatus.BOOKED &&
+      r.status !== ReferralStatus.ATTENDED &&
+      r.status !== ReferralStatus.CLOSED
+    );
+    const uncalledList = open.filter((r) => r.status === ReferralStatus.NEW);
+    return {
+      openReferrals: open.length,
+      uncalled: uncalledList.length,
+      uncalledOverdue: uncalledList.filter((r) => r.isOverdue(now)).length,
+      unownedOpen: open.filter((r) => !r.assignedOfficerId).length,
+    };
+  }
+
   public async recordContactAttempt(
     referralId: string,
     actorId: string,

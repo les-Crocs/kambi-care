@@ -169,3 +169,26 @@ describe("contact attempts must leave a next step", () => {
     expect(referral.status).toBe("DECLINED");
   });
 });
+
+describe("outreach summary", () => {
+  it("counts uncalled referrals, overdue ones and unowned open ones", async () => {
+    const instance = createAppInstance({ storageMode: "in-memory" });
+    await instance.init();
+    await instance.repositories.patient.create({
+      id: "P-S", patientNumber: "PN-S", firstName: "Sum", lastName: "Mary",
+      phoneNumber: "+254 000 999004", gender: "F", age: 45, preferredLanguage: "en",
+      consentToContact: true, createdAt: new Date(),
+    });
+    const base = { patientId: "P-S", campId: "C-S", serviceLine: "DIABETES", reason: "glucose 16", actorId: "usr-clinician-01", actorRole: Role.CLINICIAN };
+    await instance.services.referral.createReferral({ ...base, id: "R-S1" });
+    await instance.services.referral.createReferral({ ...base, id: "R-S2", assignedOfficerId: undefined });
+    await instance.services.referral.recordContactAttempt("R-S2", "usr-supervisor-01", Role.SUPERVISOR, {
+      channel: "call" as never, outcome: "CALLBACK_REQUESTED" as never, nextActionDueOn: "2026-12-05",
+    });
+    const summary = await instance.services.referral.getOutreachSummary(new Date(Date.now() + 30 * DAY));
+    expect(summary.openReferrals).toBe(2);
+    expect(summary.uncalled).toBe(1);
+    expect(summary.uncalledOverdue).toBe(1);
+    expect(summary.unownedOpen).toBe(0);
+  });
+});
