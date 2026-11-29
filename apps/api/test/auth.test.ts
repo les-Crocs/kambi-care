@@ -1,9 +1,10 @@
 import request from "supertest";
+import { Express } from "express";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
 describe("Authentication & Token Service", () => {
-  let app: any;
+  let app: Express;
 
   beforeAll(async () => {
     const instance = createAppInstance({ storageMode: "in-memory" });

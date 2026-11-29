@@ -1,14 +1,14 @@
 import { describe, expect, it, beforeAll } from "vitest";
 import request from "supertest";
+import { Express } from "express";
 import { createAppInstance } from "../src/app.js";
 import { JwtTokenService } from "../src/infrastructure/auth/jwtTokenService.js";
 import { Role } from "../src/domain/types.js";
 
 describe("End-to-End Hospital & Outreach Flow", () => {
-  let app: any;
+  let app: Express;
   let coordinatorToken: string;
   let officerToken: string;
-  let frontDeskToken: string;
   const officerId = "usr-officer-99";
 
   beforeAll(async () => {
@@ -26,11 +26,6 @@ describe("End-to-End Hospital & Outreach Flow", () => {
       userId: officerId,
       email: "officer@kambicare.org",
       role: Role.FOLLOW_UP_OFFICER,
-    });
-    frontDeskToken = tokenService.generateToken({
-      userId: "usr-frontdesk-1",
-      email: "frontdesk@kambicare.org",
-      role: Role.FRONT_DESK,
     });
   });
 
@@ -98,7 +93,7 @@ describe("End-to-End Hospital & Outreach Flow", () => {
     expect(queueRes.body.count).toBeGreaterThanOrEqual(1);
 
     const queuedItem = queueRes.body.items.find(
-      (item: any) => item.referral.id === referralId
+      (item: { referral: { id: string } }) => item.referral.id === referralId
     );
     expect(queuedItem).toBeDefined();
     expect(queuedItem.referral.priority).toBe("EMERGENCY");

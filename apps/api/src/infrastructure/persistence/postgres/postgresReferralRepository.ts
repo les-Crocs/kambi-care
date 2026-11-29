@@ -6,6 +6,13 @@ import {
 import { Referral } from "../../../domain/referral.js";
 import { ContactAttempt } from "../../../domain/contactAttempt.js";
 import { ConflictError, NotFoundError } from "../../../domain/errors.js";
+import {
+  ContactChannel,
+  ContactOutcome,
+  PreferredLanguage,
+  ReferralPriority,
+  ReferralStatus,
+} from "../../../domain/types.js";
 
 export class PostgresReferralRepository implements IReferralRepository {
   private pool: pg.Pool;
@@ -94,7 +101,7 @@ export class PostgresReferralRepository implements IReferralRepository {
 
   public async list(filter?: ReferralFilter): Promise<Referral[]> {
     const conditions: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
 
     if (filter) {
       if (filter.status) {
@@ -187,35 +194,39 @@ export class PostgresReferralRepository implements IReferralRepository {
     await this.pool.query("DELETE FROM referrals");
   }
 
-  private mapRowToReferral(row: any): Referral {
+  private mapRowToReferral(row: Record<string, unknown>): Referral {
     return new Referral({
-      id: row.id,
-      patientId: row.patient_id,
-      campId: row.camp_id,
-      campVisitId: row.camp_visit_id || undefined,
-      serviceLine: row.service_line,
-      reason: row.reason,
-      priority: row.priority,
-      status: row.status,
-      assignedOfficerId: row.assigned_officer_id || undefined,
-      appointmentId: row.appointment_id || undefined,
-      nextActionDueOn: row.next_action_due_on ? new Date(row.next_action_due_on) : undefined,
-      createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at),
+      id: row.id as string,
+      patientId: row.patient_id as string,
+      campId: row.camp_id as string,
+      campVisitId: (row.camp_visit_id as string) || undefined,
+      serviceLine: row.service_line as string,
+      reason: row.reason as string,
+      priority: row.priority as ReferralPriority,
+      status: row.status as ReferralStatus,
+      assignedOfficerId: (row.assigned_officer_id as string) || undefined,
+      appointmentId: (row.appointment_id as string) || undefined,
+      nextActionDueOn: row.next_action_due_on
+        ? new Date(row.next_action_due_on as string)
+        : undefined,
+      createdAt: new Date(row.created_at as string),
+      updatedAt: new Date(row.updated_at as string),
     });
   }
 
-  private mapRowToContactAttempt(row: any): ContactAttempt {
+  private mapRowToContactAttempt(row: Record<string, unknown>): ContactAttempt {
     return {
-      id: row.id,
-      referralId: row.referral_id,
-      actorId: row.actor_id,
-      channel: row.channel,
-      outcome: row.outcome,
-      note: row.note || undefined,
-      templateLanguage: row.template_language || undefined,
-      nextActionDueOn: row.next_action_due_on ? new Date(row.next_action_due_on) : undefined,
-      createdAt: new Date(row.created_at),
+      id: row.id as string,
+      referralId: row.referral_id as string,
+      actorId: row.actor_id as string,
+      channel: row.channel as ContactChannel,
+      outcome: row.outcome as ContactOutcome,
+      note: (row.note as string) || undefined,
+      templateLanguage: (row.template_language as PreferredLanguage) || undefined,
+      nextActionDueOn: row.next_action_due_on
+        ? new Date(row.next_action_due_on as string)
+        : undefined,
+      createdAt: new Date(row.created_at as string),
     };
   }
 }

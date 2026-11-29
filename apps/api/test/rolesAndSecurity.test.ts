@@ -1,10 +1,11 @@
 import request from "supertest";
+import { Express } from "express";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
 describe("Role-Based Access Control (Resolving A-22)", () => {
-  let app: any;
-  let tokens: Record<string, string> = {};
+  let app: Express;
+  const tokens: Record<string, string> = {};
 
   beforeAll(async () => {
     const instance = createAppInstance({ storageMode: "in-memory" });

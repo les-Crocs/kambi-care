@@ -72,8 +72,15 @@ export function createReferralRouter(
     async (req, res, next) => {
       try {
         const user = req.user!;
+        const { patientId, campId, campVisitId, serviceLine, reason, priority, assignedOfficerId } = req.body;
         const referral = await referralService.createReferral({
-          ...req.body,
+          patientId,
+          campId,
+          campVisitId,
+          serviceLine,
+          reason,
+          priority,
+          assignedOfficerId,
           actorId: user.userId,
           actorRole: user.role,
         });

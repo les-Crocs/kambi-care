@@ -53,7 +53,7 @@ export class PostgresAppointmentSlotRepository implements IAppointmentSlotReposi
 
   public async listAvailable(filter?: SlotFilter): Promise<AppointmentSlot[]> {
     const conditions: string[] = ["is_booked = FALSE"];
-    const values: any[] = [];
+    const values: unknown[] = [];
 
     if (filter) {
       if (filter.serviceLine) {
@@ -116,17 +116,17 @@ export class PostgresAppointmentSlotRepository implements IAppointmentSlotReposi
     await this.pool.query("DELETE FROM appointment_slots");
   }
 
-  private mapRowToSlot(row: any): AppointmentSlot {
+  private mapRowToSlot(row: Record<string, unknown>): AppointmentSlot {
     return {
-      id: row.id,
-      facilityId: row.facility_id,
-      facilityName: row.facility_name,
-      serviceLine: row.service_line,
-      startTime: new Date(row.start_time),
-      endTime: new Date(row.end_time),
+      id: row.id as string,
+      facilityId: row.facility_id as string,
+      facilityName: row.facility_name as string,
+      serviceLine: row.service_line as string,
+      startTime: new Date(row.start_time as string),
+      endTime: new Date(row.end_time as string),
       isBooked: Boolean(row.is_booked),
-      bookedReferralId: row.booked_referral_id || undefined,
-      createdAt: new Date(row.created_at),
+      bookedReferralId: (row.booked_referral_id as string) || undefined,
+      createdAt: new Date(row.created_at as string),
     };
   }
 }

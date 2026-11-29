@@ -34,7 +34,7 @@ export class StubNotificationService implements INotificationService {
     return record;
   }
 
-  private buildMessage(options: SendMessageOptions, type: "SMS" | "CALL"): string {
+  private buildMessage(options: SendMessageOptions, _type: "SMS" | "CALL"): string {
     const isSwahili = options.language === "sw";
     const clinic = options.variables.clinicName ?? "Kambi Clinic";
     const date = options.variables.appointmentDate ?? "tarehe iliyopangwa";
