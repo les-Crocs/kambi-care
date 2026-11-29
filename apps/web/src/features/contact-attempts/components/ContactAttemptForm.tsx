@@ -4,11 +4,11 @@ import { useToast } from "../../../components/feedback/Toast";
 import { Button } from "../../../components/ui/Button";
 import { SelectField, TextareaField, TextField } from "../../../components/ui/Field";
 import { Section } from "../../../components/ui/Section";
-import { CONTACT_CHANNELS, CONTACT_OUTCOMES, type Referral, type SessionUser } from "../../../lib/api/contract";
+import { CONTACT_CHANNELS, CONTACT_OUTCOMES, PREFERRED_LANGUAGES, type PreferredLanguage, type Referral, type SessionUser } from "../../../lib/api/contract";
 import { describeErrorCode, toApiError } from "../../../lib/api/errors";
 import { canRecordContact } from "../../../lib/auth/permissions";
 import { toDateInputValue } from "../../../lib/format/dates";
-import { channelLabel, outcomeLabel, statusLabel } from "../../../lib/format/labels";
+import { channelLabel, languageLabel, outcomeLabel, statusLabel } from "../../../lib/format/labels";
 import { cn } from "../../../lib/utils/cn";
 import { useRecordContactAttempt } from "../../referrals/hooks/useReferrals";
 import {
@@ -21,11 +21,20 @@ import {
   type ContactAttemptFormValues,
 } from "../contactAttemptRules";
 
-export function ContactAttemptForm({ referral, user }: { referral: Referral; user: SessionUser }) {
+export function ContactAttemptForm({
+  referral,
+  user,
+  patientLanguage = "en",
+}: {
+  referral: Referral;
+  user: SessionUser;
+  /** The patient's preferred language, used as the default (A-26). */
+  patientLanguage?: PreferredLanguage;
+}) {
   const permission = canRecordContact(user, referral);
   const mutation = useRecordContactAttempt(referral.id);
   const toast = useToast();
-  const [values, setValues] = useState<ContactAttemptFormValues>(emptyContactAttempt);
+  const [values, setValues] = useState<ContactAttemptFormValues>(() => emptyContactAttempt(patientLanguage));
   const [errors, setErrors] = useState<ContactAttemptErrors>({});
   const [resultStatus, setResultStatus] = useState<string | null>(null);
   // Synchronous guard: blocks a second submit even before React re-renders the disabled button.
@@ -50,7 +59,7 @@ export function ContactAttemptForm({ referral, user }: { referral: Referral; use
     setResultStatus(null);
     try {
       const result = await mutation.mutateAsync(toContactAttemptRequest(values));
-      setValues(emptyContactAttempt);
+      setValues(emptyContactAttempt(patientLanguage));
       setResultStatus(result.referral.status);
       toast.success("Contact attempt recorded.");
     } catch {
@@ -118,6 +127,20 @@ export function ContactAttemptForm({ referral, user }: { referral: Referral; use
           </fieldset>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SelectField
+              label={values.channel === "sms" ? "SMS language" : "Call language"}
+              value={values.templateLanguage}
+              error={errors.templateLanguage}
+              hint={values.templateLanguage === patientLanguage ? "The patient's preferred language." : "Differs from the patient's preferred language."}
+              onChange={(e) => update("templateLanguage", e.target.value as PreferredLanguage)}
+            >
+              {PREFERRED_LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {languageLabel(l)}
+                </option>
+              ))}
+            </SelectField>
+
             <SelectField
               label="Outcome"
               required
