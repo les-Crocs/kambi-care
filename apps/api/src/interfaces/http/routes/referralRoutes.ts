@@ -42,6 +42,19 @@ export function createReferralRouter(
     }
   );
 
+  // GET /outreach/summary: counts for the outreach dashboard (any authenticated staff)
+  router.get(
+    "/outreach/summary",
+    auth,
+    async (_req, res, next) => {
+      try {
+        res.status(200).json(await referralService.getOutreachSummary());
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
   // GET /referrals
   router.get(
     "/referrals",
