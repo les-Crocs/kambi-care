@@ -1,22 +1,40 @@
 import { apiClient } from "../../../lib/api/client";
-import type { Patient, RegisterPatientRequest } from "../../../lib/api/contract";
 
-/**
- * GET /patients?q=
- * The contract puts the search term in the query string, so it can appear in
- * server access logs. The backend request logger sanitises query params
- * (security.md §4). The term is kept out of the browser's page URL.
- */
-export function searchPatients(q: string, signal?: AbortSignal): Promise<Patient[]> {
-  return apiClient.get<Patient[]>("/patients", { query: { q }, signal });
+export interface PatientRecord {
+  id: string;
+  patientNumber: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  gender: "MALE" | "FEMALE" | "OTHER";
+  dateOfBirth?: string;
+  county?: string;
+  preferredLanguage?: "EN" | "SW";
+  consentToContact: boolean;
 }
 
-/** GET /patients/:id */
-export function fetchPatient(id: string, signal?: AbortSignal): Promise<Patient> {
-  return apiClient.get<Patient>(`/patients/${encodeURIComponent(id)}`, { signal });
+export interface RegisterPatientPayload {
+  patientNumber?: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  gender: "MALE" | "FEMALE" | "OTHER";
+  dateOfBirth?: string;
+  county?: string;
+  preferredLanguage?: "EN" | "SW";
+  consentToContact?: boolean;
 }
 
-/** POST /patients */
-export function registerPatient(payload: RegisterPatientRequest): Promise<Patient> {
-  return apiClient.post<Patient>("/patients", payload);
+export function searchPatients(query: string, signal?: AbortSignal): Promise<PatientRecord[]> {
+  return apiClient.get<PatientRecord[]>("/patients", {
+    query: { q: query },
+    signal,
+  });
+}
+
+export function registerPatient(
+  payload: RegisterPatientPayload,
+  signal?: AbortSignal
+): Promise<PatientRecord> {
+  return apiClient.post<PatientRecord>("/patients", payload, { signal });
 }

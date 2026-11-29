@@ -1,12 +1,12 @@
 import { NavLink } from "react-router";
 import { cn } from "../../lib/utils/cn";
-import type { NavItem } from "./navItems";
+import { navItems } from "./navItems";
 
 /** Desktop navigation links (inside the navy sidebar). */
-export function SideNav({ items }: { items: NavItem[] }) {
+export function SideNav() {
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
-      {items.map((item) => (
+      {navItems.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -27,27 +27,27 @@ export function SideNav({ items }: { items: NavItem[] }) {
 }
 
 /** Phone navigation: a fixed bottom tab bar, reachable with one thumb. */
-export function BottomNav({ items }: { items: NavItem[] }) {
+export function BottomNav() {
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        {items.map((item) => (
+      <ul className="grid grid-cols-2">
+        {navItems.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
+                  "flex flex-col items-center gap-0.5 py-2 text-xs font-medium",
                   isActive ? "text-teal-700" : "text-slate-500 hover:text-slate-800",
                 )
               }
             >
               {item.icon}
-              {item.shortLabel}
+              {item.label}
             </NavLink>
           </li>
         ))}
