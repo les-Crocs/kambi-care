@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import express, { Express } from "express";
 import { IPatientRepository } from "./application/ports/patientRepository.js";
 import { ICampRepository } from "./application/ports/campRepository.js";
@@ -176,6 +177,11 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
   app.use(requestLogger);
 
   // Health endpoint
+  // Demo fallback page (plain HTML, no build step). Enable with the API running locally.
+  app.get("/demo", (_req, res) => {
+    res.sendFile(fileURLToPath(new URL("../public/outreach.html", import.meta.url)));
+  });
+
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
