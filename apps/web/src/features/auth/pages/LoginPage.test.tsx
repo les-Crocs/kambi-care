@@ -1,117 +1,67 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { MemoryRouter } from "react-router";
-import { LoginPage } from "./LoginPage";
-
-const mockNavigate = vi.fn();
-
-vi.mock("react-router", async () => {
-  const actual = await vi.importActual("react-router");
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
+import { describe, expect, it } from "vitest";
+import { tokenStorage } from "../../../lib/auth/tokenStorage";
+import { officer } from "../../../test/fixtures";
+import { apiError, mockApi, renderApp, sessionHandlers } from "../../../test/utils";
 
 describe("LoginPage", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
+  it("renders the sign-in form and the demo accounts in development", async () => {
+    mockApi({ "GET /health": () => ({ status: "ok" }) });
+    renderApp("/login");
+
+    expect(await screen.findByLabelText(/Work email/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.getByText("Demo accounts (development only)")).toBeInTheDocument();
+    expect(screen.getByText("officer1@kambicare.org")).toBeInTheDocument();
   });
 
-  it("renders the login form and quick demo accounts", () => {
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>
-    );
+  it("fills the email and password when a demo account is chosen", async () => {
+    mockApi({ "GET /health": () => ({ status: "ok" }) });
+    renderApp("/login");
 
-    expect(screen.getByLabelText(/staff email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sign in to queue/i })).toBeInTheDocument();
-    expect(screen.getByText(/quick demo accounts/i)).toBeInTheDocument();
-    expect(screen.getByText(/officer1@kambicare.org/i)).toBeInTheDocument();
+    await userEvent.click(await screen.findByText("Demo accounts (development only)"));
+    await userEvent.click(screen.getByRole("button", { name: /officer1@kambicare.org/ }));
+
+    expect(screen.getByLabelText(/Work email/)).toHaveValue("officer1@kambicare.org");
+    expect(screen.getByLabelText(/Password/)).toHaveValue("Password123!");
   });
 
-  it("populates demo credentials when clicking quick account buttons", async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>
-    );
-
-    const officerButton = screen.getByText(/officer1@kambicare.org/i);
-    await user.click(officerButton);
-
-    expect(screen.getByLabelText(/staff email/i)).toHaveValue("officer1@kambicare.org");
-    expect(screen.getByLabelText(/password/i)).toHaveValue("Password123!");
-  });
-
-  it("stores token and user profile on successful login and navigates to queue", async () => {
-    const user = userEvent.setup();
-    const fakeResponse = {
-      token: "fake-jwt-token-xyz",
-      user: {
-        id: "usr_1",
-        name: "Grace Achieng",
-        email: "officer1@kambicare.org",
-        role: "FOLLOW_UP_OFFICER",
-      },
-    };
-
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(JSON.stringify(fakeResponse), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      })
-    );
-
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>
-    );
-
-    await user.type(screen.getByLabelText(/staff email/i), "officer1@kambicare.org");
-    await user.type(screen.getByLabelText(/password/i), "Password123!");
-    await user.click(screen.getByRole("button", { name: /sign in to queue/i }));
-
-    await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalled();
-      expect(localStorage.getItem("kambi_token")).toBe("fake-jwt-token-xyz");
-      expect(localStorage.getItem("kambi_user")).toContain("Grace Achieng");
-      expect(mockNavigate).toHaveBeenCalledWith("/");
+  it("stores only the token on success and opens the queue", async () => {
+    mockApi({
+      ...sessionHandlers(officer),
+      "POST /auth/login": () => ({
+        token: "fake-jwt-token-xyz",
+        user: { id: officer.userId, name: officer.name, email: officer.email, role: officer.role },
+      }),
+      "GET /queue/today": () => ({ count: 0, items: [] }),
     });
+    renderApp("/login");
 
-    fetchSpy.mockRestore();
+    await userEvent.type(await screen.findByLabelText(/Work email/), officer.email);
+    await userEvent.type(screen.getByLabelText(/Password/), "a-test-password");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Today's follow-up queue" })).toBeInTheDocument();
+    expect(tokenStorage.get()).toBe("fake-jwt-token-xyz");
+    // The staff profile stays in memory; only the token is persisted.
+    expect(Object.keys(window.localStorage)).toEqual(["kambi_token"]);
   });
 
-  it("displays error message on invalid credentials", async () => {
-    const user = userEvent.setup();
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: { code: "UNAUTHORIZED", message: "Invalid credentials" } }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      })
-    );
-
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>
-    );
-
-    await user.type(screen.getByLabelText(/staff email/i), "officer1@kambicare.org");
-    await user.type(screen.getByLabelText(/password/i), "wrongpass");
-    await user.click(screen.getByRole("button", { name: /sign in to queue/i }));
-
-    await waitFor(() => {
-      expect(screen.getByRole("alert")).toBeInTheDocument();
-      expect(screen.getByText(/invalid email or password/i)).toBeInTheDocument();
+  it("shows the error code on invalid credentials", async () => {
+    mockApi({
+      "GET /health": () => ({ status: "ok" }),
+      "POST /auth/login": () => apiError(401, "UNAUTHORIZED", "Invalid email or password"),
     });
+    renderApp("/login");
 
-    fetchSpy.mockRestore();
+    await userEvent.type(await screen.findByLabelText(/Work email/), "officer1@kambicare.org");
+    await userEvent.type(screen.getByLabelText(/Password/), "wrong");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("UNAUTHORIZED")).toBeInTheDocument();
+    expect(alert).toHaveTextContent("The email or password is incorrect.");
   });
 });
