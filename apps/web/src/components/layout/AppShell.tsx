@@ -1,6 +1,7 @@
-import { Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
 import { ApiStatus } from "../../features/system/components/ApiStatus";
 import { BottomNav, SideNav } from "../navigation/SideNav";
+import { getStoredUser, logoutUser } from "../../features/auth/services/authService";
 
 function Brand() {
   return (
@@ -10,6 +11,35 @@ function Brand() {
         <p className="text-sm font-semibold text-white">Kambi Care</p>
         <p className="text-xs text-navy-200">Camp follow-up</p>
       </div>
+    </div>
+  );
+}
+
+function StaffProfile() {
+  const user = getStoredUser();
+  if (!user) {
+    return (
+      <div className="px-2 py-2">
+        <Link to="/login" className="text-xs text-teal-400 hover:text-teal-300 font-medium">
+          Sign In
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="px-2 py-2 text-xs text-navy-200 flex items-center justify-between border-t border-navy-800/60 mt-3 pt-3">
+      <div className="truncate pr-1">
+        <div className="font-medium text-white truncate">{user.name}</div>
+        <div className="text-[10px] text-teal-400 truncate uppercase tracking-wider">{user.role.replace(/_/g, " ")}</div>
+      </div>
+      <button
+        type="button"
+        onClick={() => logoutUser()}
+        className="shrink-0 text-[11px] text-navy-400 hover:text-white px-1.5 py-0.5 rounded hover:bg-navy-800 transition-colors"
+        title="Sign Out"
+      >
+        Sign Out
+      </button>
     </div>
   );
 }
@@ -34,13 +64,19 @@ export function AppShell() {
         </div>
         <div className="border-t border-navy-800 px-2 pt-4">
           <ApiStatus />
+          <StaffProfile />
         </div>
       </aside>
 
       {/* Phone top bar */}
       <header className="sticky top-0 z-20 flex items-center justify-between bg-navy-950 px-4 py-3 md:hidden">
         <Brand />
-        <ApiStatus compact />
+        <div className="flex items-center gap-3">
+          <ApiStatus compact />
+          <Link to="/login" className="text-xs text-teal-400 hover:text-teal-300 font-medium">
+            Staff
+          </Link>
+        </div>
       </header>
 
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-20 focus:outline-none md:pb-0">
