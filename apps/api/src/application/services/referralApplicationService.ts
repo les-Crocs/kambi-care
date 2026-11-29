@@ -217,13 +217,16 @@ export class ReferralApplicationService {
     if (this.notificationService) {
       const patient = await this.patientRepo.findById(referral.patientId);
       if (patient) {
-        if (input.channel === ContactChannel.SMS) {
+        const channel = String(input.channel).toLowerCase();
+        if (channel === ContactChannel.SMS) {
           await this.notificationService.recordSmsAttempt({
             toPhoneNumber: patient.phoneNumber,
             recipientName: `${patient.firstName} ${patient.lastName}`,
             language: input.templateLanguage || patient.preferredLanguage,
             templateType: "REFERRAL_FOLLOW_UP",
             variables: { clinicName: "Kambi Care Outreach" },
+            referralId: referral.id,
+            patientId: referral.patientId,
           });
         }
       }
@@ -276,6 +279,8 @@ export class ReferralApplicationService {
             clinicName: bookedSlot.facilityName,
             appointmentDate: bookedSlot.startTime.toISOString().slice(0, 10),
           },
+          referralId: referral.id,
+          patientId: referral.patientId,
         });
       }
     }

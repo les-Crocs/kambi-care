@@ -37,6 +37,7 @@ import { MigrationRunner } from "./infrastructure/persistence/postgres/migration
 import { JwtTokenService } from "./infrastructure/auth/jwtTokenService.js";
 import { CryptoPasswordService } from "./infrastructure/auth/cryptoPasswordService.js";
 import { StubNotificationService } from "./infrastructure/notifications/stubNotificationService.js";
+import { TwilioNotificationService } from "./infrastructure/notifications/twilioNotificationService.js";
 
 import { AuthApplicationService } from "./application/services/authApplicationService.js";
 import { ReferralApplicationService } from "./application/services/referralApplicationService.js";
@@ -159,8 +160,24 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
 
   const tokenService = deps.tokenService || new JwtTokenService();
   const passwordService = deps.passwordService || new CryptoPasswordService();
+  const isTwilioConfigured = Boolean(
+    process.env.TWILIO_ACCOUNT_SID &&
+    process.env.TWILIO_AUTH_TOKEN &&
+    process.env.TWILIO_FROM
+  );
+
   const notificationService =
-    deps.notificationService || new StubNotificationService();
+    deps.notificationService ||
+    (isTwilioConfigured
+      ? new TwilioNotificationService({
+          accountSid: process.env.TWILIO_ACCOUNT_SID!,
+          authToken: process.env.TWILIO_AUTH_TOKEN!,
+          fromNumber: process.env.TWILIO_FROM!,
+          verifiedNumbers: process.env.TWILIO_VERIFIED_NUMBERS,
+          demoRecipientPhone: process.env.TWILIO_DEMO_RECIPIENT_PHONE,
+          communicationRepo: repositories.communication,
+        })
+      : new StubNotificationService());
   const claudeService = deps.claudeService || new AnthropicClaudeService();
 
   const authService = new AuthApplicationService(

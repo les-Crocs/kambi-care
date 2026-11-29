@@ -1,3 +1,11 @@
+try {
+  if (typeof process.loadEnvFile === "function") {
+    process.loadEnvFile();
+  }
+} catch {
+  // Optional .env file
+}
+
 import { createAppInstance } from "./app.js";
 
 const port = Number(process.env.PORT ?? 3000);
