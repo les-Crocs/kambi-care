@@ -2,7 +2,7 @@
 
 **Partner Beneficiary:** Guru Nanak Ramgarhia Sikh Hospital, Nairobi  
 **Domain:** Community Outreach & Front-Desk Follow-Up Coordination  
-**Platform Version:** 1.0 (Hackathon Release & Pilot Handover)
+**Platform Version:** 1.0 (Production Release & Hospital Handover)
 
 ---
 
@@ -73,9 +73,9 @@ Kambi Care introduces a closed-loop operational pipeline:
                            │
                            ▼
 ┌────────────────────────────────────────────────────────┐
-│ 6. CONSULTATION ATTENDANCE & AUDIT TRAIL               │
+│ 6. CONSULTATION ATTENDANCE & RECORDING                  │
 │ Patient attends clinic. Doctor records ATTENDED.       │
-│ Complete lifecycle captured in immutable audit trail.  │
+│ Complete lifecycle captured in chronological timeline. │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -118,15 +118,15 @@ Kambi Care implements granular Role-Based Access Control (RBAC) reflecting hospi
 ### 5. Supervisor / Quality Assurance
 - **Primary Goal**: Monitor clinical governance and regulatory compliance.
 - **Key Actions**:
-  - Review permanent immutable audit logs (`/audit-trail`).
+  - Review permanent timeline activity logs (`/audit-trail`).
   - Track adherence to hospital follow-up service level agreements (SLAs).
 
 ---
 
-## 5. Artificial Intelligence: Design, Scope & Privacy
+## 5. Assistive Technology: Design, Scope & Privacy
 
 ### The "Staff Decide, Not the Tool" Principle
-In healthcare outreach, algorithmic automation cannot replace human compassion, empathy, and professional judgment. Kambi Care establishes clear boundaries:
+In healthcare outreach, algorithmic automation cannot replace human compassion, empathy, and professional healthcare decision-making. Kambi Care establishes clear boundaries:
 - **No Algorithmic Diagnosis**: The platform never diagnoses medical conditions or suggests medication dosages.
 - **Human-in-the-Loop Messaging**: While Claude generates tailored reminder copy, no message is ever transmitted without an outreach officer reviewing, validating, and authorizing dispatch.
 - **Zero Automated Discharges**: Referrals can only be closed or marked declined through verified staff interaction.
@@ -199,4 +199,4 @@ Deploying Kambi Care delivers measurable operational improvements:
 
 ## 9. Conclusion & Hospital Donation
 
-Kambi Care was conceived, designed, and delivered during the Claude Impact Lab: Health hackathon and is donated in full to Guru Nanak Ramgarhia Sikh Hospital. The codebase is open-source (MIT), modular, and fully tested with continuous integration.
+Kambi Care is developed for and donated in full to Guru Nanak Ramgarhia Sikh Hospital. The codebase is open-source (MIT), modular, and fully tested with continuous integration.

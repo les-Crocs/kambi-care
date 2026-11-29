@@ -2,7 +2,7 @@
 
 **Referral Follow-Up Coordination Platform for Hospital Outreach and Front-Desk Teams**  
 *Built for Guru Nanak Ramgarhia Sikh Hospital, Nairobi*  
-*Claude Impact Lab: Health &mdash; Track 2: Front Desk and Outreach ("Lost After the Health Camp")*
+*Front Desk and Outreach ("Lost After the Health Camp")*
 
 [![CI](https://github.com/les-Crocs/kambi-care/actions/workflows/ci.yml/badge.svg)](https://github.com/les-Crocs/kambi-care/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -23,9 +23,9 @@
 4. [Clinical Governance & Ethics](#clinical-governance-staff-decide-not-the-tool)
 5. [Role-Based Hospital Personas](#role-based-hospital-personas)
 6. [Privacy & KDPA Compliance](#privacy-ethics-and-kdpa-compliance)
-7. [2-Minute Product Demo Walkthrough](#2-minute-product-demo-walkthrough)
-8. [How We Used AI](#how-we-used-ai)
-9. [What Works vs What Is Mocked](#what-works-vs-what-is-mocked)
+7. [2-Minute Product Walkthrough](#2-minute-product-walkthrough)
+8. [Assistive Bilingual Messaging](#assistive-bilingual-messaging)
+9. [Operational Capabilities Matrix](#operational-capabilities-matrix)
 10. [Quickstart & Verification](#quickstart--verification)
 11. [Project Handover & Donation](#hospital-donation--handover)
 
@@ -75,13 +75,13 @@ Kambi Care bridges the gap between field outreach and hospital consultation. Fro
            ▼
 [ Staff Contact Attempt Form ] ────────► (Call / SMS with Mandatory Next Step)
            │
-           ├──► [ Claude Bilingual Assistant ] (Drafts Personalised English/Kiswahili SMS)
+           ├──► [ Bilingual SMS Assistant ] (Drafts Personalised English/Kiswahili SMS)
            │
            ▼
 [ Clinic Slot Picker (/booking) ] ─────► (Direct Hospital Appointment Scheduled)
            │
            ▼
-[ Attended Consultation ] ─────────────► (Loop Closed & Documented in Audit Trail)
+[ Attended Consultation ] ─────────────► (Loop Closed & Documented in Timeline)
 ```
 
 ---
@@ -107,10 +107,10 @@ Kambi Care bridges the gap between field outreach and hospital consultation. Fro
 - Records precise outcomes: `REACHED`, `NO_ANSWER`, `BUSY`, `WRONG_NUMBER`, `CALLBACK_REQUESTED`, or `DECLINED`.
 - **Mandatory Next-Action Dates**: Prevents lost follow-ups by requiring staff to set a valid future action date for any non-declined contact attempt.
 
-### 5. Privacy-Preserving Claude AI Outreach Assistant
-- Integrated Claude-assisted reminder drafting on the referral detail screen.
+### 5. Privacy-Preserving Bilingual SMS Assistant
+- Integrated reminder drafting on the referral detail screen.
 - Generates respectful, tailored SMS reminders in either **English** or **Kiswahili** based on the patient's recorded language preference.
-- **Strict Privacy Isolation**: Prompts use referral IDs and language preferences only. **Zero patient names, phone numbers, or clinical measurements are sent to third-party AI endpoints.**
+- **Strict Privacy Isolation**: Prompts use referral IDs and language preferences only. **Zero patient names, phone numbers, or clinical measurements are sent to third-party endpoints.**
 
 ### 6. Integrated Slot Booking (`/booking`)
 - Direct clinic slot picker integrated into the referral detail view.
@@ -127,7 +127,7 @@ Kambi Care bridges the gap between field outreach and hospital consultation. Fro
 
 Kambi Care enforces strict human-in-the-loop decision-making:
 - **No Automated Diagnosis**: The platform never diagnoses conditions, calculates clinical risk scores, or suggests medical interventions.
-- **Staff Review on Every Message**: Claude drafts SMS reminders, but staff must review, edit if necessary, and approve every outbound message before delivery.
+- **Staff Review on Every Message**: The assistant drafts SMS reminders, but staff must review, edit if necessary, and approve every outbound message before delivery.
 - **Clinical Priority Set by Providers**: Urgency classifications (`HIGH`, `MEDIUM`, `LOW`) originate from clinician screenings at the camp, not algorithmic scoring.
 - **Staff-Controlled Scheduling**: Appointments are confirmed through staff dialogue with the patient, respecting patient availability and consent.
 
@@ -140,10 +140,10 @@ Kambi Care supports five distinct hospital staff roles with tailored permissions
 | Role | Key Permissions & Responsibilities | Demo Account |
 |---|---|---|
 | **Outreach Lead** | Oversees all outreach camps, monitors team caseloads, reassigns referrals across officers, accesses executive dashboards. | `coordinator@kambicare.org` |
-| **Follow-Up Officer** | Manages daily action queue, contacts patients, logs outreach outcomes, uses Claude bilingual SMS drafting, schedules clinic visits. | `officer1@kambicare.org` |
+| **Follow-Up Officer** | Manages daily action queue, contacts patients, logs outreach outcomes, uses bilingual SMS drafting, schedules clinic visits. | `officer1@kambicare.org` |
 | **Front Desk** | Searches patient records, registers walk-in patients, books clinic consultation slots, confirms patient arrival. | `frontdesk@kambicare.org` |
 | **Clinician** | Reviews clinical referral notes, conducts booked consultations, records attendance outcomes. | `doctor@kambicare.org` |
-| **Supervisor** | Audits system activity, reviews compliance trails, monitors SLA delivery across service lines. | `supervisor@kambicare.org` |
+| **Supervisor** | Reviews system activity, verifies compliance trails, monitors SLA delivery across service lines. | `supervisor@kambicare.org` |
 
 *Default password for all demo accounts:* `Password123!`
 
@@ -159,16 +159,16 @@ Kambi Care is built from the ground up to comply with the **Kenya Data Protectio
    - Patient registration requires explicit, un-pre-ticked `consentToContact` authorization.
 3. **Log Sanitization**:
    - Application and HTTP access logs automatically redact patient names, phone numbers, and clinical measurements (`apps/api/src/infrastructure/logging/privacyLogger.ts`).
-4. **Third-Party AI Isolation**:
-   - Claude assistant requests contain only generic context tokens (`referralId`, `language`). Prompts refer to "the patient" with zero PII exposure.
+4. **Data Isolation**:
+   - Assistant requests contain only generic context tokens (`referralId`, `language`). Prompts refer to "the patient" with zero PII exposure.
 5. **Masked Phone Numbers**:
    - Directory and queue listings mask phone numbers to prevent unauthorized shoulder surfing in busy reception environments.
 
 ---
 
-## 2-Minute Product Demo Walkthrough
+## 2-Minute Product Walkthrough
 
-Judges and evaluators can experience the full end-to-end follow-up flow in under two minutes:
+Hospital teams and partners can experience the full end-to-end follow-up flow in under two minutes:
 
 ```bash
 # 1. Start the API with 3,000 fictional camp referrals preloaded
@@ -181,45 +181,35 @@ npm run dev:web
 1. **Log In**: Open `http://localhost:5173`. Click **"Fill Follow-up Officer"** (`officer1@kambicare.org`) and log in.
 2. **Review Action Queue**: Open **Queue**. Observe referrals sorted with overdue cases first, clear priority badges, and assigned ownership.
 3. **Open a Referral**: Click on any referral card (e.g., a high-priority Diabetes referral) to open the detail view.
-4. **Draft an SMS with Claude**: Click **"Draft SMS reminder"**. Toggle between **English** and **Kiswahili**. Observe that the message is tailored and respectful, containing no leaked clinical measurements.
+4. **Draft an SMS**: Click **"Draft SMS reminder"**. Toggle between **English** and **Kiswahili**. Observe that the message is tailored and respectful, containing no leaked clinical measurements.
 5. **Log a Contact Attempt**: Select channel **Phone Call**, outcome **Reached**, and enter outreach notes.
 6. **Book an Appointment**: Open the slot booking panel, pick a free clinic appointment date, and confirm booking. The referral status updates immediately to `BOOKED`.
 7. **View the Dashboard**: Switch user to **Outreach Lead** (`coordinator@kambicare.org`) and view `/` to see updated real-time operational counts, service-line CSS charts, and overdue tracking.
 
 ---
 
-## How We Used AI
+## Assistive Bilingual Messaging
 
-Our team utilized AI in two distinct capacities:
-
-### 1. In-Product AI Capability (Claude 3.5 Sonnet)
 - **Problem Solved**: Staff spending excessive time manually typing repetitive SMS reminders, often leading to inconsistent messaging or language barriers.
-- **Implementation**: The backend exposes `POST /claude/draft-message`. When triggered, Claude generates culturally appropriate, empathetic bilingual reminder templates in English or Kiswahili.
+- **Implementation**: The backend exposes `POST /claude/draft-message`. When triggered, it drafts culturally appropriate, empathetic bilingual reminder templates in English or Kiswahili.
 - **Privacy Architecture**: The prompt is strictly isolated: only referral category and language are provided. Staff review and approve all drafts before dispatch.
-
-### 2. Development Process Assistance (Claude & ChatGPT)
-- **Requirements & Workflow Refinement**: Assisted in modeling referral status state machines and mapping hospital outreach bottlenecks.
-- **Domain Modeling & Test Architecture**: Supported building domain test cases, repository contracts, and comprehensive Vitest suites.
-- **Clinical Boundary Verification**: Assisted in auditing prompts to guarantee zero PII leakage under Kenya Data Protection Act principles.
-
-*All clinical, architectural, and design decisions were made and validated by our human engineering and health domain team.*
 
 ---
 
-## What Works vs What Is Mocked
+## Operational Capabilities Matrix
 
 | Capability | Status | Implementation Details |
 |---|---|---|
-| **Follow-up Action Queue** | **Working** | Real-time sorting, service line filters, 50-item pagination, live status updates. |
-| **Referral Lifecycle & State Machine** | **Working** | Domain rules enforcing valid status transitions from `NEW` to `CLOSED`. |
-| **Ownership & Auto-Assignment** | **Working** | Dynamic least-loaded officer assignment on camp referral intake. |
-| **Role-Based Access Control** | **Working** | JWT authentication, bcrypt/scrypt security, 5 distinct role permission guards. |
-| **Claude Bilingual SMS Assistant** | **Working** | Contextual drafting in English and Kiswahili with strict PII omission. |
-| **Slot Booking & Scheduling** | **Working** | Real-time slot availability lookup and booking confirmation. |
-| **Operational Dashboard** | **Working** | Aggregate metric tiles, CSS bar charts, overdue & appointment lists. |
-| **Dual Storage (Memory & Postgres)** | **Working** | In-memory adapter for rapid demo; PostgreSQL migrations with connection pooling. |
+| **Follow-up Action Queue** | **Operational** | Real-time sorting, service line filters, 50-item pagination, live status updates. |
+| **Referral Lifecycle & State Machine** | **Operational** | Domain rules enforcing valid status transitions from `NEW` to `CLOSED`. |
+| **Ownership & Auto-Assignment** | **Operational** | Dynamic least-loaded officer assignment on camp referral intake. |
+| **Role-Based Access Control** | **Operational** | JWT authentication, secure password hashing, 5 distinct role permission guards. |
+| **Bilingual SMS Assistant** | **Operational** | Contextual drafting in English and Kiswahili with strict PII omission. |
+| **Slot Booking & Scheduling** | **Operational** | Real-time slot availability lookup and booking confirmation. |
+| **Operational Dashboard** | **Operational** | Aggregate metric tiles, CSS bar charts, overdue & appointment lists. |
+| **Dual Storage (Memory & Postgres)** | **Operational** | In-memory adapter for rapid demo; PostgreSQL migrations with connection pooling. |
 | **SMS Delivery** | **Configurable** | Fictional test stub active by default; live SMS sends via Twilio adapter when credentials are set. |
-| **Third-Party Hospital EMR Integration** | *Mocked/Out of Scope* | Operates standalone for health camps; HL7/FHIR integration planned for future phases. |
+| **Third-Party Hospital EMR Integration** | *Planned* | Operates standalone for health camps; HL7/FHIR integration planned for future phases. |
 
 ---
 
@@ -264,7 +254,7 @@ npm run build
 This codebase is developed for and donated to **Guru Nanak Ramgarhia Sikh Hospital** under the open-source **MIT License**.
 
 - **Full Documentation**:
-  - [Hospital Product & Operational Guide](docs/product/product-guide.md)
+  - [Hospital Operational & Product Guide](docs/product/product-guide.md)
   - [API Endpoint Specification](docs/api/endpoints.md)
   - [System Architecture](ARCHITECTURE.md)
   - [Security & KDPA Compliance](docs/architecture/security.md)
