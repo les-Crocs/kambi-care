@@ -33,7 +33,8 @@ npm run typecheck
 ```
 
 ## Branches and PRs
-- `main` is protected. `develop` is the integration branch. Both are protected.
+- `main` is the release branch. `develop` is the integration branch (once created).
 - Work on `feature/<short-name>` (or `fix/`, `chore/`, `docs/`) and open a PR into `develop`.
-- One approving review and green CI to merge. Nobody pushes directly to `main` or `develop`.
+- One approving review and green CI to merge. Nobody pushes directly to `main` or `develop`. GitHub cannot enforce this on a private free-plan repo, so it is a team rule.
+- Only VictorBK pushes to `main`; a workflow flags any other push to `main` (see `.github/workflows/main-guard.yml`).
 - Commit style: `feat(queue): ...`, `test(api): ...`, `docs(api): ...`.
