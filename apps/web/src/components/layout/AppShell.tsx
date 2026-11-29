@@ -1,6 +1,8 @@
 import { Outlet } from "react-router";
 import { useAuth, useSessionUser } from "../../features/auth/AuthProvider";
 import { ApiStatus } from "../../features/system/components/ApiStatus";
+import { roleLabel } from "../../lib/format/labels";
+import { navItemsFor } from "../navigation/navItems";
 import { BottomNav, SideNav } from "../navigation/SideNav";
 
 function Brand() {
@@ -33,6 +35,9 @@ function SignOutButton({ compact = false }: { compact?: boolean }) {
 }
 
 export function AppShell() {
+  const user = useSessionUser();
+  const items = navItemsFor(user.role);
+
   return (
     <div className="min-h-dvh md:flex">
       <a
@@ -48,15 +53,20 @@ export function AppShell() {
           <Brand />
         </div>
         <div className="mt-8 flex-1">
-          <SideNav />
+          <SideNav items={items} />
         </div>
-        <div className="border-t border-navy-800 px-2 pt-4">
+        <div className="space-y-3 border-t border-navy-800 px-2 pt-4">
+          <div className="leading-tight">
+            <p className="truncate text-sm font-medium text-white">{user.name}</p>
+            <p className="text-xs text-navy-200">{roleLabel(user.role)}</p>
+            <SignOutButton />
+          </div>
           <ApiStatus />
         </div>
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-navy-950 px-4 py-3 md:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-navy-950 px-4 py-3 md:hidden">
         <Brand />
         <div className="flex items-center gap-2">
           <ApiStatus compact />
@@ -67,13 +77,13 @@ export function AppShell() {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-20 focus:outline-none md:pb-0">
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-24 focus:outline-none md:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
           <Outlet />
         </div>
       </main>
 
-      <BottomNav />
+      <BottomNav items={items} />
     </div>
   );
 }

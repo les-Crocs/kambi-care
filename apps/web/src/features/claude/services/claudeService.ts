@@ -1,10 +1,9 @@
 import { apiClient } from "../../../lib/api/client";
+import type { DraftMessageRequest, DraftMessageResponse, OperationalInsightsResponse } from "../../../lib/api/contract";
 
-export interface DraftMessagePayload {
-  referralId: string;
-  channel?: "SMS" | "WHATSAPP";
-  language?: "EN" | "SW";
-  tone?: "standard" | "urgent" | "gentle_reminder";
+/** POST /claude/draft-message: drafts an SMS for staff to review. Nothing is sent. */
+export function draftMessage(payload: DraftMessageRequest): Promise<DraftMessageResponse> {
+  return apiClient.post<DraftMessageResponse>("/claude/draft-message", payload);
 }
 
 /** GET /claude/operational-insights (camp coordinators and supervisors) */
