@@ -95,47 +95,56 @@ export class AuthApplicationService {
   }
 
   public async seedDefaultUsers(): Promise<void> {
+    const isDemoOrTest = process.env.DEMO_DATA === "1" || process.env.NODE_ENV === "test";
+    const envPassword = process.env.SEED_DEFAULT_PASSWORD || process.env.DEMO_USER_PASSWORD;
+
+    // Gated behind DEMO_DATA=1 or environment variables to prevent hardcoded credentials in production
+    const defaultPassword = envPassword || (isDemoOrTest ? "Password123!" : undefined);
+    if (!defaultPassword) {
+      return;
+    }
+
     const defaultUsers = [
       {
         id: "usr-coordinator-01",
         name: "Faith Mutua",
         email: "coordinator@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.CAMP_COORDINATOR,
       },
       {
         id: "usr-clinician-01",
         name: "Dr. Peter Kamau",
         email: "clinician@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.CLINICIAN,
       },
       {
         id: "usr-frontdesk-01",
         name: "Amina Hassan",
         email: "frontdesk@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.FRONT_DESK,
       },
       {
         id: "usr-officer-01",
         name: "Grace Achieng",
         email: "officer1@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.FOLLOW_UP_OFFICER,
       },
       {
         id: "usr-officer-02",
         name: "John Mwangi",
         email: "officer2@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.FOLLOW_UP_OFFICER,
       },
       {
         id: "usr-supervisor-01",
         name: "Samuel Ochieng",
         email: "supervisor@kambicare.org",
-        password: "Password123!",
+        password: defaultPassword,
         role: Role.SUPERVISOR,
       },
     ];

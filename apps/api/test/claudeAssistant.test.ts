@@ -2,7 +2,7 @@ import request from "supertest";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
-describe("Claude AI Healthcare Operations Assistant", () => {
+describe("Claude Operations Assistant", () => {
   let app: any;
   let tokenCoordinator: string;
   let tokenOfficer: string;
@@ -81,7 +81,7 @@ describe("Claude AI Healthcare Operations Assistant", () => {
       expect(res.body.draft).toBeDefined();
       expect(res.body.language).toBe("sw");
       expect(res.body.recipientPhone).toBe("+254722888999");
-      expect(res.body.draft).toContain("Halima");
+      expect(res.body.draft).not.toContain("Halima");
       expect(res.body.draft).toMatch(/Habari|Tafadhali|miadi/i);
     });
 
@@ -95,7 +95,7 @@ describe("Claude AI Healthcare Operations Assistant", () => {
         });
 
       expect(res.status).toBe(200);
-      expect(res.body.draft).toContain("Halima");
+      expect(res.body.draft).not.toContain("Halima");
       expect(res.body.draft).toMatch(/Hello|consultation|screening/i);
       expect(res.body.language).toBe("en");
     });

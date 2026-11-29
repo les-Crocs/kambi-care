@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import type { IUserRepository } from "../ports/userRepository.js";
+import { chooseLeastLoadedOfficer, firstActionDueOn } from "./officerAssignment.js";
 import {
   IReferralRepository,
   ReferralFilter,
@@ -7,10 +9,13 @@ import { IPatientRepository } from "../ports/patientRepository.js";
 import { IAppointmentSlotRepository } from "../ports/appointmentSlotRepository.js";
 import { IAuditLogRepository } from "../ports/auditLogRepository.js";
 import { INotificationService } from "../ports/notificationService.js";
+import { ICommunicationRepository } from "../ports/communicationRepository.js";
+import { CommunicationLog } from "../../domain/communicationLog.js";
 import { Referral } from "../../domain/referral.js";
 import { ContactAttempt } from "../../domain/contactAttempt.js";
 import {
   AuditAction,
+  CommunicationStatus,
   ContactChannel,
   ContactOutcome,
   PreferredLanguage,
@@ -39,7 +44,9 @@ export class ReferralApplicationService {
     private patientRepo: IPatientRepository,
     private slotRepo: IAppointmentSlotRepository,
     private auditRepo: IAuditLogRepository,
-    private notificationService?: INotificationService
+    private notificationService?: INotificationService,
+    private communicationRepo?: ICommunicationRepository,
+    private userRepo?: IUserRepository
   ) {}
 
   public async createReferral(params: {
@@ -59,6 +66,19 @@ export class ReferralApplicationService {
       throw new NotFoundError(`Patient with id ${params.patientId} not found`);
     }
 
+    const now = new Date();
+    const priority = params.priority || ReferralPriority.ROUTINE;
+
+    // Auto-assign: unowned camp referrals go to the least-loaded active follow-up officer.
+    let assignedOfficerId = params.assignedOfficerId;
+    if (!assignedOfficerId && this.userRepo) {
+      const officers = (await this.userRepo.list())
+        .filter((u) => u.role === Role.FOLLOW_UP_OFFICER && u.isActive)
+        .map((u) => u.id);
+      const open = await this.referralRepo.list();
+      assignedOfficerId = chooseLeastLoadedOfficer(officers, open);
+    }
+
     const referral = new Referral({
       id: params.id || crypto.randomUUID(),
       patientId: params.patientId,
@@ -66,11 +86,12 @@ export class ReferralApplicationService {
       campVisitId: params.campVisitId,
       serviceLine: params.serviceLine,
       reason: params.reason,
-      priority: params.priority || ReferralPriority.ROUTINE,
+      priority,
       status: ReferralStatus.NEW,
-      assignedOfficerId: params.assignedOfficerId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      assignedOfficerId,
+      nextActionDueOn: firstActionDueOn(priority, now),
+      createdAt: now,
+      updatedAt: now,
     });
 
     const created = await this.referralRepo.create(referral);
@@ -86,6 +107,7 @@ export class ReferralApplicationService {
         patientId: created.patientId,
         serviceLine: created.serviceLine,
         priority: created.priority,
+        assignedOfficerId: created.assignedOfficerId ?? null,
       },
       timestamp: new Date(),
     });
@@ -129,16 +151,21 @@ export class ReferralApplicationService {
       referral: Referral;
       patient: any | null;
       isOverdue: boolean;
+      owner: { id: string; name: string } | null;
     }>;
   }> {
     const rawItems = await this.referralRepo.getTodayQueue(targetDate);
+    const users = this.userRepo ? await this.userRepo.list() : [];
+    const ownerNames = new Map(users.map((u) => [u.id, u.name]));
     const items = await Promise.all(
       rawItems.map(async (r) => {
         const patient = await this.patientRepo.findById(r.patientId);
+        const ownerId = r.assignedOfficerId;
         return {
           referral: r,
           patient,
           isOverdue: r.isOverdue(targetDate),
+          owner: ownerId ? { id: ownerId, name: ownerNames.get(ownerId) ?? ownerId } : null,
         };
       })
     );
@@ -146,6 +173,31 @@ export class ReferralApplicationService {
     return {
       count: items.length,
       items,
+    };
+  }
+
+  /**
+   * Outreach summary for the demo dashboard. A referral is uncalled while it is
+   * still NEW: any contact attempt moves it out of NEW (see Referral.applyContactAttempt).
+   */
+  public async getOutreachSummary(now: Date = new Date()): Promise<{
+    openReferrals: number;
+    uncalled: number;
+    uncalledOverdue: number;
+    unownedOpen: number;
+  }> {
+    const all = await this.referralRepo.list();
+    const open = all.filter((r) =>
+      r.status !== ReferralStatus.BOOKED &&
+      r.status !== ReferralStatus.ATTENDED &&
+      r.status !== ReferralStatus.CLOSED
+    );
+    const uncalledList = open.filter((r) => r.status === ReferralStatus.NEW);
+    return {
+      openReferrals: open.length,
+      uncalled: uncalledList.length,
+      uncalledOverdue: uncalledList.filter((r) => r.isOverdue(now)).length,
+      unownedOpen: open.filter((r) => !r.assignedOfficerId).length,
     };
   }
 
@@ -165,6 +217,14 @@ export class ReferralApplicationService {
 
     if (!input.channel || !input.outcome) {
       throw new ValidationError("Channel and outcome are required");
+    }
+
+    // Next-step rule: every referral that is still open must have a next call date.
+    if (input.outcome !== ContactOutcome.DECLINED && !input.nextActionDueOn) {
+      throw new ValidationError(
+        "A next call date is required unless the patient declined",
+        "NEXT_ACTION_REQUIRED"
+      );
     }
 
     const nextActionDate = input.nextActionDueOn
@@ -195,13 +255,16 @@ export class ReferralApplicationService {
     if (this.notificationService) {
       const patient = await this.patientRepo.findById(referral.patientId);
       if (patient) {
-        if (input.channel === ContactChannel.SMS) {
+        const channel = String(input.channel).toLowerCase();
+        if (channel === ContactChannel.SMS) {
           await this.notificationService.recordSmsAttempt({
             toPhoneNumber: patient.phoneNumber,
             recipientName: `${patient.firstName} ${patient.lastName}`,
             language: input.templateLanguage || patient.preferredLanguage,
             templateType: "REFERRAL_FOLLOW_UP",
             variables: { clinicName: "Kambi Care Outreach" },
+            referralId: referral.id,
+            patientId: referral.patientId,
           });
         }
       }
@@ -254,6 +317,8 @@ export class ReferralApplicationService {
             clinicName: bookedSlot.facilityName,
             appointmentDate: bookedSlot.startTime.toISOString().slice(0, 10),
           },
+          referralId: referral.id,
+          patientId: referral.patientId,
         });
       }
     }
@@ -341,6 +406,316 @@ export class ReferralApplicationService {
     });
 
     return updated;
+  }
+
+  public async cancelAppointment(
+    referralId: string,
+    reason: string | undefined,
+    actorId: string,
+    actorRole: Role
+  ): Promise<Referral> {
+    const referral = await this.referralRepo.findById(referralId);
+    if (!referral) {
+      throw new NotFoundError(`Referral with id ${referralId} not found`);
+    }
+
+    this.assertCanActOnReferral(referral, actorId, actorRole);
+
+    const oldSlotId = referral.appointmentId;
+    if (oldSlotId) {
+      await this.slotRepo.release(oldSlotId);
+    }
+
+    referral.cancelBooking();
+    const updated = await this.referralRepo.update(referral);
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId,
+      actorRole,
+      action: AuditAction.CANCEL_BOOKING,
+      entityType: "REFERRAL",
+      entityId: referralId,
+      details: { oldSlotId, reason: reason || "Appointment cancelled by staff" },
+      timestamp: new Date(),
+    });
+
+    return updated;
+  }
+
+  public async rescheduleAppointment(
+    referralId: string,
+    newSlotId: string,
+    reason: string | undefined,
+    actorId: string,
+    actorRole: Role
+  ): Promise<{ referral: Referral; slot: any }> {
+    const referral = await this.referralRepo.findById(referralId);
+    if (!referral) {
+      throw new NotFoundError(`Referral with id ${referralId} not found`);
+    }
+
+    this.assertCanActOnReferral(referral, actorId, actorRole);
+
+    const oldSlotId = referral.appointmentId;
+    if (oldSlotId) {
+      await this.slotRepo.release(oldSlotId);
+    }
+
+    const bookedSlot = await this.slotRepo.book(newSlotId, referralId);
+    referral.rescheduleBooking(newSlotId);
+    const updated = await this.referralRepo.update(referral);
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId,
+      actorRole,
+      action: AuditAction.RESCHEDULE_BOOKING,
+      entityType: "REFERRAL",
+      entityId: referralId,
+      details: { oldSlotId, newSlotId, reason },
+      timestamp: new Date(),
+    });
+
+    return { referral: updated, slot: bookedSlot };
+  }
+
+  public async recordNoShow(
+    referralId: string,
+    reason: string | undefined,
+    actorId: string,
+    actorRole: Role
+  ): Promise<Referral> {
+    const referral = await this.referralRepo.findById(referralId);
+    if (!referral) {
+      throw new NotFoundError(`Referral with id ${referralId} not found`);
+    }
+
+    this.assertCanActOnReferral(referral, actorId, actorRole);
+
+    const bookedSlotId = referral.appointmentId;
+    if (bookedSlotId) {
+      await this.slotRepo.release(bookedSlotId);
+    }
+
+    referral.markNoShow();
+    const updated = await this.referralRepo.update(referral);
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId,
+      actorRole,
+      action: AuditAction.RECORD_NO_SHOW,
+      entityType: "REFERRAL",
+      entityId: referralId,
+      details: { bookedSlotId, reason: reason || "Patient did not attend appointment" },
+      timestamp: new Date(),
+    });
+
+    return updated;
+  }
+
+  public async escalateReferral(
+    referralId: string,
+    reason: string,
+    actorId: string,
+    actorRole: Role
+  ): Promise<Referral> {
+    const referral = await this.referralRepo.findById(referralId);
+    if (!referral) {
+      throw new NotFoundError(`Referral with id ${referralId} not found`);
+    }
+
+    this.assertCanActOnReferral(referral, actorId, actorRole);
+
+    referral.escalate(reason);
+    const updated = await this.referralRepo.update(referral);
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId,
+      actorRole,
+      action: AuditAction.ESCALATE_REFERRAL,
+      entityType: "REFERRAL",
+      entityId: referralId,
+      details: { reason },
+      timestamp: new Date(),
+    });
+
+    return updated;
+  }
+
+  public async getCommunications(referralId: string): Promise<CommunicationLog[]> {
+    if (!this.communicationRepo) return [];
+    return this.communicationRepo.listByReferralId(referralId);
+  }
+
+  public async sendCommunication(
+    referralId: string,
+    params: { channel?: "sms" | "whatsapp"; message: string; recipientPhone?: string },
+    actorId: string,
+    actorRole: Role
+  ): Promise<CommunicationLog> {
+    const referral = await this.referralRepo.findById(referralId);
+    if (!referral) {
+      throw new NotFoundError(`Referral with id ${referralId} not found`);
+    }
+
+    const patient = await this.patientRepo.findById(referral.patientId);
+    const phone = params.recipientPhone || patient?.phoneNumber;
+    if (!phone) {
+      throw new ValidationError("Recipient phone number is required to send communication");
+    }
+
+    const commLog = new CommunicationLog({
+      id: crypto.randomUUID(),
+      referralId,
+      patientId: referral.patientId,
+      channel: params.channel || "sms",
+      direction: "outbound",
+      recipientPhone: phone,
+      message: params.message,
+      status: CommunicationStatus.SENT,
+      sentAt: new Date(),
+    });
+
+    let saved = commLog;
+    if (this.communicationRepo) {
+      saved = await this.communicationRepo.create(commLog);
+    }
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId,
+      actorRole,
+      action: AuditAction.SEND_SMS,
+      entityType: "REFERRAL",
+      entityId: referralId,
+      details: { channel: commLog.channel, status: commLog.status },
+      timestamp: new Date(),
+    });
+
+    return saved;
+  }
+
+  public async evaluateOverdueReferrals(asOf: Date = new Date()): Promise<{
+    evaluatedAt: Date;
+    overdueCount: number;
+    flaggedReferrals: string[];
+  }> {
+    const all = await this.referralRepo.list();
+    const overdueIds: string[] = [];
+
+    for (const ref of all) {
+      if (ref.isOverdue(asOf)) {
+        overdueIds.push(ref.id);
+      }
+    }
+
+    await this.auditRepo.create({
+      id: crypto.randomUUID(),
+      actorId: "system-job",
+      actorRole: Role.SUPERVISOR,
+      action: AuditAction.EVALUATE_OVERDUE,
+      entityType: "REFERRAL_JOB",
+      entityId: "scheduled-overdue-evaluation",
+      details: { overdueCount: overdueIds.length, totalChecked: all.length },
+      timestamp: new Date(),
+    });
+
+    return {
+      evaluatedAt: asOf,
+      overdueCount: overdueIds.length,
+      flaggedReferrals: overdueIds,
+    };
+  }
+
+  public async getSuccessMetrics(asOf: Date = new Date()): Promise<{
+    totalReferrals: number;
+    contactRate: number;
+    bookingRate: number;
+    attendanceRate: number;
+    overdueCount: number;
+    unownedCount: number;
+    attendedCount: number;
+    bookedCount: number;
+    escalatedCount: number;
+    serviceLineBreakdown: Record<string, number>;
+  }> {
+    const all = await this.referralRepo.list();
+    const total = all.length;
+
+    if (total === 0) {
+      return {
+        totalReferrals: 0,
+        contactRate: 0,
+        bookingRate: 0,
+        attendanceRate: 0,
+        overdueCount: 0,
+        unownedCount: 0,
+        attendedCount: 0,
+        bookedCount: 0,
+        escalatedCount: 0,
+        serviceLineBreakdown: {},
+      };
+    }
+
+    let contactedCount = 0;
+    let bookedCount = 0;
+    let attendedCount = 0;
+    let overdueCount = 0;
+    let unownedCount = 0;
+    let escalatedCount = 0;
+    const serviceLines: Record<string, number> = {};
+
+    for (const ref of all) {
+      serviceLines[ref.serviceLine] = (serviceLines[ref.serviceLine] || 0) + 1;
+
+      if (!ref.assignedOfficerId) {
+        unownedCount++;
+      }
+
+      if (ref.status === ReferralStatus.ATTENDED) {
+        attendedCount++;
+        contactedCount++;
+        bookedCount++;
+      } else if (ref.status === ReferralStatus.BOOKED) {
+        bookedCount++;
+        contactedCount++;
+      } else if (
+        ref.status === ReferralStatus.CONTACT_ATTEMPTED ||
+        ref.status === ReferralStatus.UNREACHABLE ||
+        ref.status === ReferralStatus.DECLINED
+      ) {
+        contactedCount++;
+      }
+
+      if (ref.status === ReferralStatus.ESCALATED) {
+        escalatedCount++;
+      }
+
+      if (ref.isOverdue(asOf)) {
+        overdueCount++;
+      }
+    }
+
+    const scheduledOrAttended = attendedCount + bookedCount;
+    const attendanceRate = scheduledOrAttended > 0 ? Number((attendedCount / scheduledOrAttended).toFixed(2)) : 0;
+    const contactRate = Number((contactedCount / total).toFixed(2));
+    const bookingRate = Number((bookedCount / total).toFixed(2));
+
+    return {
+      totalReferrals: total,
+      contactRate,
+      bookingRate,
+      attendanceRate,
+      overdueCount,
+      unownedCount,
+      attendedCount,
+      bookedCount,
+      escalatedCount,
+      serviceLineBreakdown: serviceLines,
+    };
   }
 
   private assertCanActOnReferral(

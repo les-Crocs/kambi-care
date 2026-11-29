@@ -30,10 +30,13 @@ export function createClaudeRouter(
         if (!referralId) {
           throw new ValidationError("referralId is required");
         }
+        const normalizedLang = language
+          ? (String(language).toLowerCase().startsWith("sw") ? "sw" : "en")
+          : undefined;
         const result = await claudeService.draftMessageForReferral({
           referralId,
           templateType,
-          language,
+          language: normalizedLang,
         });
         res.status(200).json(result);
       } catch (err) {

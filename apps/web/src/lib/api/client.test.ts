@@ -60,6 +60,30 @@ describe("createApiClient", () => {
     expect(init?.body).toBe(JSON.stringify({ channel: "call" }));
   });
 
+  it("PATCHes a JSON body", async () => {
+    const { client, fetchMock } = setup(async () => jsonResponse({ id: "r-1" }));
+    await client.patch("/things/1/status", { status: "CLOSED" });
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(init?.method).toBe("PATCH");
+    expect(init?.body).toBe(JSON.stringify({ status: "CLOSED" }));
+  });
+
+  it("calls onUnauthorized for 401 responses only", async () => {
+    const onUnauthorized = vi.fn();
+    let status = 401;
+    const client = createApiClient({
+      baseUrl: "/api",
+      timeoutMs: 5_000,
+      fetchImpl: async () => jsonResponse({ error: { code: status === 401 ? "UNAUTHORIZED" : "FORBIDDEN" } }, { status }),
+      onUnauthorized,
+    });
+    await expect(client.get("/queue/today")).rejects.toMatchObject({ code: "UNAUTHORIZED", status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledWith("/queue/today");
+    status = 403;
+    await expect(client.get("/audit-logs")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
   it("returns undefined for 204 No Content", async () => {
     const { client } = setup(async () => new Response(null, { status: 204 }));
     await expect(client.post("/things")).resolves.toBeUndefined();
@@ -68,7 +92,7 @@ describe("createApiClient", () => {
   it("uses error.code from the documented error envelope and never keeps the server message", async () => {
     const { client } = setup(async () =>
       jsonResponse(
-        { error: { code: "REFERRAL_NOT_FOUND", message: "Referral for Jane Example (+254700000000) not found" } },
+        { error: { code: "REFERRAL_NOT_FOUND", message: "Referral for Jane Example (+254000000000) not found" } },
         { status: 404 },
       ),
     );

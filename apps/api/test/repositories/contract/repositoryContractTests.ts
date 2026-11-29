@@ -6,11 +6,18 @@ import { IReferralRepository } from "../../../src/application/ports/referralRepo
 import { IAppointmentSlotRepository } from "../../../src/application/ports/appointmentSlotRepository.js";
 import { IUserRepository } from "../../../src/application/ports/userRepository.js";
 import { IAuditLogRepository } from "../../../src/application/ports/auditLogRepository.js";
+import { ICommunicationRepository } from "../../../src/application/ports/communicationRepository.js";
+import { ILabOrderRepository } from "../../../src/application/ports/labOrderRepository.js";
 import { Referral } from "../../../src/domain/referral.js";
+import { CommunicationLog } from "../../../src/domain/communicationLog.js";
+import { LabOrder } from "../../../src/domain/labOrder.js";
 import {
   AuditAction,
+  CommunicationStatus,
   ContactChannel,
   ContactOutcome,
+  LabInterpretation,
+  LabOrderStatus,
   ReferralPriority,
   ReferralStatus,
   Role,
@@ -25,6 +32,8 @@ export interface Repositories {
   slot: IAppointmentSlotRepository;
   user: IUserRepository;
   audit: IAuditLogRepository;
+  communication?: ICommunicationRepository;
+  lab?: ILabOrderRepository;
   clear: () => Promise<void>;
 }
 
@@ -314,6 +323,12 @@ export function runRepositoryContractTests(
         expect(afterBooking).toHaveLength(0);
 
         await expect(repos.slot.book("slot-1", "ref-200")).rejects.toThrow(ConflictError);
+
+        // Releasing slot makes it available again
+        const released = await repos.slot.release("slot-1");
+        expect(released.isBooked).toBe(false);
+        const afterRelease = await repos.slot.listAvailable({ serviceLine: "DIABETES" });
+        expect(afterRelease).toHaveLength(1);
       });
     });
 
@@ -373,6 +388,132 @@ export function runRepositoryContractTests(
         const logs = await repos.audit.list({ entityId: "ref-99" });
         expect(logs).toHaveLength(2);
         expect(logs[0].id).toBe("aud-2"); // Newest first
+      });
+    });
+
+    describe("CommunicationRepository", () => {
+      it("creates communication logs and updates delivery status", async () => {
+        if (!repos.communication) return;
+
+        // Seed patient and referral first for relational constraints in PostgreSQL
+        await repos.patient.create({
+          id: "pat-comm-1",
+          patientNumber: "KC-COMM-1",
+          firstName: "Fatuma",
+          lastName: "Ali",
+          phoneNumber: "+254711223344",
+          preferredLanguage: "sw",
+          consentToContact: true,
+          createdAt: new Date(),
+        });
+
+        await repos.camp.create({
+          id: "camp-comm-1",
+          name: "Outreach Camp",
+          location: "Location A",
+          serviceLines: ["DIABETES"],
+          startDate: new Date(),
+          endDate: new Date(),
+          status: "PLANNED",
+          createdAt: new Date(),
+        });
+
+        await repos.referral.create(
+          new Referral({
+            id: "ref-comm-1",
+            patientId: "pat-comm-1",
+            campId: "camp-comm-1",
+            serviceLine: "DIABETES",
+            reason: "Blood sugar test",
+          })
+        );
+
+        const log = new CommunicationLog({
+          id: "comm-1",
+          referralId: "ref-comm-1",
+          patientId: "pat-comm-1",
+          channel: "sms",
+          direction: "outbound",
+          recipientPhone: "+254711223344",
+          message: "Habari, tunakukumbusha kuhusu miadi yako.",
+          status: CommunicationStatus.SENT,
+          sentAt: new Date(),
+        });
+
+        await repos.communication.create(log);
+        const list = await repos.communication.listByReferralId("ref-comm-1");
+        expect(list).toHaveLength(1);
+        expect(list[0].status).toBe(CommunicationStatus.SENT);
+
+        const delivered = await repos.communication.updateStatus("comm-1", CommunicationStatus.DELIVERED);
+        expect(delivered.status).toBe(CommunicationStatus.DELIVERED);
+        expect(delivered.deliveredAt).toBeDefined();
+      });
+    });
+
+    describe("LabOrderRepository", () => {
+      it("tracks laboratory workflow: order, sample collection, result ready, patient notified", async () => {
+        if (!repos.lab) return;
+
+        await repos.patient.create({
+          id: "pat-lab-1",
+          patientNumber: "KC-LAB-1",
+          firstName: "Jane",
+          lastName: "Muthoni",
+          phoneNumber: "+254722334455",
+          preferredLanguage: "en",
+          consentToContact: true,
+          createdAt: new Date(),
+        });
+
+        await repos.camp.create({
+          id: "camp-lab-1",
+          name: "Diabetes Camp",
+          location: "Clinic 2",
+          serviceLines: ["DIABETES"],
+          startDate: new Date(),
+          endDate: new Date(),
+          status: "PLANNED",
+          createdAt: new Date(),
+        });
+
+        await repos.referral.create(
+          new Referral({
+            id: "ref-lab-1",
+            patientId: "pat-lab-1",
+            campId: "camp-lab-1",
+            serviceLine: "DIABETES",
+            reason: "HbA1c test required",
+          })
+        );
+
+        const order = new LabOrder({
+          id: "lab-1",
+          referralId: "ref-lab-1",
+          patientId: "pat-lab-1",
+          testType: "HbA1c",
+          orderedBy: "usr-clinician-1",
+        });
+
+        await repos.lab.create(order);
+        const found = await repos.lab.findById("lab-1");
+        expect(found).not.toBeNull();
+        expect(found?.status).toBe(LabOrderStatus.ORDERED);
+
+        found!.recordSampleCollected();
+        await repos.lab.update(found!);
+        expect((await repos.lab.findById("lab-1"))?.status).toBe(LabOrderStatus.SAMPLE_COLLECTED);
+
+        found!.recordResult({ resultValue: "7.1%", interpretation: LabInterpretation.ABNORMAL });
+        await repos.lab.update(found!);
+        const withResult = await repos.lab.findById("lab-1");
+        expect(withResult?.status).toBe(LabOrderStatus.RESULT_READY);
+        expect(withResult?.resultValue).toBe("7.1%");
+        expect(withResult?.resultInterpretation).toBe(LabInterpretation.ABNORMAL);
+
+        found!.recordPatientNotified();
+        await repos.lab.update(found!);
+        expect((await repos.lab.findById("lab-1"))?.status).toBe(LabOrderStatus.PATIENT_NOTIFIED);
       });
     });
   });

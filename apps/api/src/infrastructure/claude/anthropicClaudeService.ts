@@ -23,9 +23,8 @@ export class AnthropicClaudeService implements IClaudeService {
   ): Promise<{ draft: string; language: string; model: string }> {
     if (this.apiKey) {
       try {
-        const prompt = `You are an AI assistant for KambiCare, a health camp referral management system in Kenya.
+        const prompt = `You are a healthcare operations assistant for KambiCare, a health camp referral management system in Kenya.
 Task: Draft a respectful, clear, and reassuring SMS/message for patient follow-up.
-Recipient Name: ${params.patientName}
 Language: ${params.language === "sw" ? "Kiswahili" : "English"}
 Service Line: ${params.serviceLine}
 Facility: ${params.facilityName}
@@ -33,16 +32,17 @@ Template Type: ${params.templateType}
 ${params.appointmentDate ? `Appointment Date: ${params.appointmentDate}` : ""}
 
 Guidelines:
+- Privacy & KDPA Compliance: Do NOT include patient names or specific diagnosis numbers to safeguard privacy on shared family phones.
 - If language is Kiswahili, use natural Kenyan Kiswahili (Sanifu).
 - Keep length suitable for standard SMS (under 160 characters if possible, or 2 segments max).
-- Do NOT include sensitive clinical diagnoses or glucose/blood pressure numbers (to safeguard privacy on shared family phones).
 - Emphasize that staff are here to help them access needed care.
 - Return ONLY the drafted message text with no conversational preamble or markdown quotes.`;
 
         const responseText = await this.callAnthropicApi(prompt, 200);
         if (responseText) {
+          const draft = responseText.trim();
           return {
-            draft: responseText.trim(),
+            draft,
             language: params.language,
             model: this.model,
           };
@@ -59,7 +59,7 @@ Guidelines:
     return {
       draft: fallbackDraft,
       language: params.language,
-      model: this.apiKey ? this.model : "claude-assisted-deterministic-engine",
+      model: this.apiKey ? this.model : "deterministic-rules-engine",
     };
   }
 
@@ -71,7 +71,7 @@ Guidelines:
 
     if (this.apiKey) {
       try {
-        const prompt = `You are Claude, an AI healthcare operations assistant for KambiCare in Nairobi, Kenya.
+        const prompt = `You are an operations assistant for KambiCare in Nairobi, Kenya.
 Task: Provide a concise administrative summary (2-3 sentences) and recommended next operational action for staff.
 Referral ID: ${params.referralId}
 Service Line: ${params.serviceLine}
@@ -109,7 +109,7 @@ Format your response as valid JSON with keys:
     return {
       summary: fallback.summary,
       recommendedAction: fallback.recommendedAction,
-      model: this.apiKey ? this.model : "claude-assisted-deterministic-engine",
+      model: this.apiKey ? this.model : "deterministic-rules-engine",
     };
   }
 
@@ -118,7 +118,7 @@ Format your response as valid JSON with keys:
   ): Promise<{ insights: string; recommendations: string[]; model: string }> {
     if (this.apiKey) {
       try {
-        const prompt = `You are Claude, executive health operations researcher for KambiCare outreach camps.
+        const prompt = `You are an executive health operations analyst for KambiCare outreach camps.
 Analyze these camp follow-up metrics:
 - Total Referrals: ${params.totalReferrals}
 - Contacted: ${params.contactedCount} (${params.totalReferrals > 0 ? Math.round((params.contactedCount / params.totalReferrals) * 100) : 0}%)
@@ -153,7 +153,7 @@ Output valid JSON:
     return {
       insights: fallback.insights,
       recommendations: fallback.recommendations,
-      model: this.apiKey ? this.model : "claude-assisted-deterministic-engine",
+      model: this.apiKey ? this.model : "deterministic-rules-engine",
     };
   }
 
@@ -186,18 +186,20 @@ Output valid JSON:
   private generateFallbackDraft(params: DraftMessageParams): string {
     const isSwahili = params.language === "sw";
     const dateStr = params.appointmentDate || (isSwahili ? "tarehe uliyopangiwa" : "your scheduled date");
+    const greetingSw = "Habari";
+    const greetingEn = "Hello";
 
     if (params.templateType === "APPOINTMENT_REMINDER") {
       if (isSwahili) {
-        return `Habari ${params.patientName}, tunakukumbusha kuhusu miadi yako ya kliniki ya ${params.serviceLine} tarehe ${dateStr} katika ${params.facilityName}. Tafadhali wasiliana nasi iwapo unahitaji kubadilisha muda.`;
+        return `${greetingSw}, tunakukumbusha kuhusu miadi yako ya kliniki ya ${params.serviceLine} tarehe ${dateStr} katika ${params.facilityName}. Tafadhali wasiliana nasi iwapo unahitaji kubadilisha muda.`;
       }
-      return `Hello ${params.patientName}, this is a reminder for your upcoming ${params.serviceLine} appointment on ${dateStr} at ${params.facilityName}. Please contact us if you need to reschedule.`;
+      return `${greetingEn}, this is a reminder for your upcoming ${params.serviceLine} appointment on ${dateStr} at ${params.facilityName}. Please contact us if you need to reschedule.`;
     }
 
     if (isSwahili) {
-      return `Habari ${params.patientName}, kufuatia uchunguzi wako wa hivi karibuni kambini, tunakualika katika kituo cha ${params.facilityName} kwa ukaguzi wa ziada. Tuko hapa kukusaidia.`;
+      return `${greetingSw}, kufuatia uchunguzi wako wa hivi karibuni kambini, tunakualika katika kituo cha ${params.facilityName} kwa ukaguzi wa ziada. Tuko hapa kukusaidia.`;
     }
-    return `Hello ${params.patientName}, following your recent health camp screening, please visit ${params.facilityName} for your follow-up consultation. Our team is ready to assist you.`;
+    return `${greetingEn}, following your recent health camp screening, please visit ${params.facilityName} for your follow-up consultation. Our team is ready to assist you.`;
   }
 
   private generateFallbackSummary(params: ReferralSummaryParams): {

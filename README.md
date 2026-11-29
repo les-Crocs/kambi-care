@@ -6,6 +6,9 @@ Follow-up coordination for patients referred at community health camps.
 
 **Our answer (MVP):** every referral gets an owner, a status, a next action and a contact history. A "today" queue shows who needs action. Staff record calls and SMS, and book slots.
 
+## Context for contributors
+Decisions the team has agreed are in `docs/assumptions.md`. Read it before you build. It is binding.
+
 ## Rules we work by
 - Fictional data only. No real patient data, ever.
 - Staff decide. The tool records and prompts; it never makes clinical decisions.
