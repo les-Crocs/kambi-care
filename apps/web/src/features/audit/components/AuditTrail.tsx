@@ -51,7 +51,7 @@ export function AuditTrail({ referralId, user }: { referralId: string; user: Ses
   if (!allowed) {
     return (
       <Section title="Audit history" id="audit">
-        <p className="text-sm text-slate-500">The audit history is available to camp coordinators and supervisors.</p>
+        <p className="text-sm text-slate-500">The audit history is available to outreach leads and supervisors.</p>
       </Section>
     );
   }

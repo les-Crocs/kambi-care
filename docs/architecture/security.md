@@ -12,7 +12,7 @@ KambiCare enforces core data protection principles:
 
 ## 2. Role Definitions & Permissions Matrix
 
-| Route / Capability | Camp Coordinator | Clinician | Front Desk | Follow-up Officer | Supervisor |
+| Route / Capability | Outreach Lead | Clinician | Front Desk | Follow-up Officer | Supervisor |
 |---|:---:|:---:|:---:|:---:|:---:|
 | `POST /auth/login`, `GET /auth/me` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `GET /queue/today`, `GET /referrals` | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -34,7 +34,7 @@ KambiCare enforces core data protection principles:
 When a user authenticated as `FOLLOW_UP_OFFICER` attempts to record a contact attempt, book a slot, or modify the status of a referral:
 - The system checks if `referral.assignedOfficerId` matches the officer's `userId`.
 - If assigned to another officer, the request fails with **HTTP 403 `NOT_CURRENT_OWNER`**.
-- `SUPERVISOR` and `CAMP_COORDINATOR` roles have override permissions and can reassign or act on behalf of any officer.
+- `SUPERVISOR` and `OUTREACH_LEAD` roles have override permissions and can reassign or act on behalf of any officer.
 
 ---
 

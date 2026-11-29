@@ -13,7 +13,7 @@ import { useSessionUser } from "../../auth/AuthProvider";
 import { fetchOperationalInsights } from "../../claude/services/claudeService";
 
 /**
- * Outreach overview for camp coordinators and supervisors
+ * Outreach overview for outreach leads and supervisors
  * (GET /claude/operational-insights). The counts come straight from the
  * backend. The narrative is AI-generated and labelled as such.
  */
@@ -32,7 +32,7 @@ export function OverviewPage() {
       <>
         <PageHeader title="Outreach overview" />
         <InlineAlert tone="info">
-          The outreach overview is available to camp coordinators and supervisors.{" "}
+          The outreach overview is available to outreach leads and supervisors.{" "}
           <Link to="/" className="font-medium underline">
             Go to today's queue
           </Link>

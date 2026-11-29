@@ -26,7 +26,7 @@ export function createCampRouter(
   router.post(
     "/camps",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -60,7 +60,7 @@ export function createCampRouter(
     requireRole(
       Role.FRONT_DESK,
       Role.CLINICIAN,
-      Role.CAMP_COORDINATOR,
+      Role.OUTREACH_LEAD,
       Role.SUPERVISOR
     ),
     async (req, res, next) => {

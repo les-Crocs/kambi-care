@@ -31,7 +31,7 @@ export function createLabRouter(
   router.post(
     "/lab-orders",
     auth,
-    requireRole(Role.CLINICIAN, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.CLINICIAN, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;

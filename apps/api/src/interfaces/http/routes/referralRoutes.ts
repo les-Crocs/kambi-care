@@ -77,11 +77,11 @@ export function createReferralRouter(
     }
   );
 
-  // POST /referrals (Create referral: Clinician, Camp Coordinator, Supervisor)
+  // POST /referrals (Create referral: Clinician, Outreach Lead, Supervisor)
   router.post(
     "/referrals",
     auth,
-    requireRole(Role.CLINICIAN, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.CLINICIAN, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -116,7 +116,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/contact-attempts",
     auth,
-    requireRole(Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -138,7 +138,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/booking",
     auth,
-    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -157,11 +157,11 @@ export function createReferralRouter(
     }
   );
 
-  // POST /referrals/:id/assign (Assign officer: Camp Coordinator, Supervisor)
+  // POST /referrals/:id/assign (Assign officer: Outreach Lead, Supervisor)
   router.post(
     "/referrals/:id/assign",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -188,7 +188,7 @@ export function createReferralRouter(
       Role.FOLLOW_UP_OFFICER,
       Role.FRONT_DESK,
       Role.CLINICIAN,
-      Role.CAMP_COORDINATOR,
+      Role.OUTREACH_LEAD,
       Role.SUPERVISOR
     ),
     async (req, res, next) => {
@@ -214,7 +214,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/booking/cancel",
     auth,
-    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -236,7 +236,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/booking/reschedule",
     auth,
-    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -259,7 +259,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/no-show",
     auth,
-    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -317,7 +317,7 @@ export function createReferralRouter(
   router.post(
     "/referrals/:id/communications",
     auth,
-    requireRole(Role.FOLLOW_UP_OFFICER, Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const user = req.user!;
@@ -353,7 +353,7 @@ export function createReferralRouter(
   router.post(
     "/jobs/evaluate-overdue",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (_req, res, next) => {
       try {
         const result = await referralService.evaluateOverdueReferrals();

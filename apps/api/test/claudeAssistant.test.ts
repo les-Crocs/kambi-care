@@ -119,7 +119,7 @@ describe("Claude Operations Assistant", () => {
   });
 
   describe("GET /claude/operational-insights", () => {
-    it("allows Camp Coordinator to view operational analysis and bottlenecks", async () => {
+    it("allows Outreach Lead to view operational analysis and bottlenecks", async () => {
       const res = await request(app)
         .get("/claude/operational-insights")
         .set("Authorization", `Bearer ${tokenCoordinator}`);

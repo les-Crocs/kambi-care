@@ -18,7 +18,7 @@ export function draftMessage(payload: DraftMessageRequest, signal?: AbortSignal)
 
 export const draftClaudeMessage = draftMessage;
 
-/** GET /claude/operational-insights (camp coordinators and supervisors) */
+/** GET /claude/operational-insights (outreach leads and supervisors) */
 export function fetchOperationalInsights(signal?: AbortSignal): Promise<OperationalInsightsResponse> {
   return apiClient.get<OperationalInsightsResponse>("/claude/operational-insights", {
     signal,

@@ -82,7 +82,7 @@ export function CreateReferralForm({ patientId, onCancel }: { patientId: string;
         />
       ) : camps.data.length === 0 && !canCreateCamp(user.role) ? (
         <InlineAlert tone="warning" title="No camps recorded">
-          A camp coordinator or supervisor needs to record the health camp before referrals can be created.
+          A outreach lead or supervisor needs to record the health camp before referrals can be created.
         </InlineAlert>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4" aria-label="Create referral">
