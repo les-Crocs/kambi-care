@@ -2,7 +2,7 @@ import type { RouteObject } from "react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { LoginPage } from "../features/auth/pages/LoginPage";
 import { PatientsPage } from "../features/patients/pages/PatientsPage";
-import { QueuePage } from "../features/referrals/pages/QueuePage";
+import { QueuePage } from "../features/queue/pages/QueuePage";
 import { ReferralDetailPage } from "../features/referrals/pages/ReferralDetailPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { RouteErrorPage } from "../pages/RouteErrorPage";

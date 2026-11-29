@@ -12,7 +12,7 @@ import { serviceLineLabel } from "../../../lib/format/labels";
 import { useSessionUser } from "../../auth/AuthProvider";
 import { useTodayQueue } from "../../referrals/hooks/useReferrals";
 import { QueueCard } from "../components/QueueCard";
-import { countByView, filterQueue, serviceLinesIn, type QueueFilterState, type QueueView } from "../queueFilters";
+import { countByView, filterQueue, serviceLinesIn, sortCallList, type QueueFilterState, type QueueView } from "../queueFilters";
 
 function headline(count: number): string {
   if (count === 0) return "No referrals require action today";
@@ -26,7 +26,7 @@ export function QueuePage() {
   const [filters, setFilters] = useState<QueueFilterState>({ view: "ALL", serviceLine: "", search: "" });
 
   const items = useMemo(() => data?.items ?? [], [data]);
-  const visible = useMemo(() => filterQueue(items, filters, user.userId), [items, filters, user.userId]);
+  const visible = useMemo(() => sortCallList(filterQueue(items, filters, user.userId)), [items, filters, user.userId]);
   const serviceLines = useMemo(() => serviceLinesIn(items), [items]);
 
   const views: FilterChip<QueueView>[] = [

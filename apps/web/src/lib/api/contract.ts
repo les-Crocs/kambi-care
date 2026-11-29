@@ -175,6 +175,7 @@ export interface QueueItem {
   referral: Referral;
   patient: Patient | null;
   isOverdue: boolean;
+  owner: { id: string; name: string } | null;
 }
 
 export interface TodayQueueResponse {

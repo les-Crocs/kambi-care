@@ -1,34 +1,7 @@
+import type { TodayQueueResponse } from "../../../lib/api/contract";
 import { apiClient } from "../../../lib/api/client";
 
-export interface QueueReferralItem {
-  referral: {
-    id: string;
-    patientId: string;
-    campId: string;
-    serviceLine: string;
-    priority: "EMERGENCY" | "URGENT" | "ROUTINE";
-    status: string;
-    assignedOfficerId?: string;
-    nextActionDueOn?: string;
-    reason: string;
-    createdAt: string;
-    updatedAt: string;
-  };
-  patient?: {
-    id: string;
-    patientNumber: string;
-    firstName: string;
-    lastName: string;
-    phoneNumber: string;
-    county?: string;
-  } | null;
-  isOverdue: boolean;
-}
-
-export interface TodayQueueResponse {
-  count: number;
-  items: QueueReferralItem[];
-}
+export type { QueueItem as QueueReferralItem, TodayQueueResponse } from "../../../lib/api/contract";
 
 export interface ContactAttemptRecord {
   id: string;
