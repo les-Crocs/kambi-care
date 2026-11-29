@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import type { IUserRepository } from "../ports/userRepository.js";
+import { chooseLeastLoadedOfficer, firstActionDueOn } from "./officerAssignment.js";
 import {
   IReferralRepository,
   ReferralFilter,
@@ -43,7 +45,8 @@ export class ReferralApplicationService {
     private slotRepo: IAppointmentSlotRepository,
     private auditRepo: IAuditLogRepository,
     private notificationService?: INotificationService,
-    private communicationRepo?: ICommunicationRepository
+    private communicationRepo?: ICommunicationRepository,
+    private userRepo?: IUserRepository
   ) {}
 
   public async createReferral(params: {
@@ -63,6 +66,19 @@ export class ReferralApplicationService {
       throw new NotFoundError(`Patient with id ${params.patientId} not found`);
     }
 
+    const now = new Date();
+    const priority = params.priority || ReferralPriority.ROUTINE;
+
+    // Auto-assign: unowned camp referrals go to the least-loaded active follow-up officer.
+    let assignedOfficerId = params.assignedOfficerId;
+    if (!assignedOfficerId && this.userRepo) {
+      const officers = (await this.userRepo.list())
+        .filter((u) => u.role === Role.FOLLOW_UP_OFFICER && u.isActive)
+        .map((u) => u.id);
+      const open = await this.referralRepo.list();
+      assignedOfficerId = chooseLeastLoadedOfficer(officers, open);
+    }
+
     const referral = new Referral({
       id: params.id || crypto.randomUUID(),
       patientId: params.patientId,
@@ -70,11 +86,12 @@ export class ReferralApplicationService {
       campVisitId: params.campVisitId,
       serviceLine: params.serviceLine,
       reason: params.reason,
-      priority: params.priority || ReferralPriority.ROUTINE,
+      priority,
       status: ReferralStatus.NEW,
-      assignedOfficerId: params.assignedOfficerId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      assignedOfficerId,
+      nextActionDueOn: firstActionDueOn(priority, now),
+      createdAt: now,
+      updatedAt: now,
     });
 
     const created = await this.referralRepo.create(referral);
@@ -90,6 +107,7 @@ export class ReferralApplicationService {
         patientId: created.patientId,
         serviceLine: created.serviceLine,
         priority: created.priority,
+        assignedOfficerId: created.assignedOfficerId ?? null,
       },
       timestamp: new Date(),
     });

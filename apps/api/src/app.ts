@@ -175,7 +175,8 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     repositories.slot,
     repositories.audit,
     notificationService,
-    repositories.communication
+    repositories.communication,
+    repositories.user
   );
   const patientService = new PatientApplicationService(
     repositories.patient,
