@@ -2,7 +2,7 @@ import request from "supertest";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
-describe("Claude AI Healthcare Operations Assistant", () => {
+describe("Claude Operations Assistant", () => {
   let app: any;
   let tokenCoordinator: string;
   let tokenOfficer: string;

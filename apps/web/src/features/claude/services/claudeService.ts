@@ -6,11 +6,17 @@ export function draftMessage(payload: DraftMessageRequest): Promise<DraftMessage
   return apiClient.post<DraftMessageResponse>("/claude/draft-message", payload);
 }
 
-/** GET /claude/operational-insights (camp coordinators and supervisors) */
-export function fetchOperationalInsights(signal?: AbortSignal): Promise<OperationalInsightsResponse> {
-  return apiClient.get<OperationalInsightsResponse>("/claude/operational-insights", {
-    signal,
-    // Generating insights calls the model, which can be slow.
-    timeoutMs: 45_000,
-  });
+export interface DraftMessageResponse {
+  draft: string;
+  language: string;
+  channel: string;
+  clinicalSafetyNotes?: string;
+  isAutomated?: boolean;
+}
+
+export function draftClaudeMessage(
+  payload: DraftMessagePayload,
+  signal?: AbortSignal
+): Promise<DraftMessageResponse> {
+  return apiClient.post<DraftMessageResponse>("/claude/draft-message", payload, { signal });
 }

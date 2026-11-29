@@ -8,12 +8,11 @@
  *   red   – overdue / critical (Tailwind default red)
  *   slate – surfaces and secondary text (Tailwind default slate)
  *
- * System fonts only: the app must work on a closed network with no
- * third-party requests at runtime.
+ * Fonts are bundled with the app (Instrument Sans, self-hosted): the app must
+ * work on a closed network with no third-party requests at runtime.
  */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
-    sans-serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-navy-50: #eef3fa;
   --color-navy-100: #d6e1f0;

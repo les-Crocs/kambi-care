@@ -150,7 +150,7 @@ export class ClaudeApplicationService {
       unassigned: unassignedCount,
     };
 
-    const aiResult = await this.claudeService.generateOperationalInsights({
+    const insightsResult = await this.claudeService.generateOperationalInsights({
       totalReferrals,
       contactedCount,
       awaitingContactCount,
@@ -160,7 +160,7 @@ export class ClaudeApplicationService {
     });
 
     return {
-      ...aiResult,
+      ...insightsResult,
       metrics,
     };
   }

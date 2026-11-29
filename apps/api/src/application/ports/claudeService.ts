@@ -1,5 +1,5 @@
 export interface DraftMessageParams {
-  patientName: string;
+  patientName?: string;
   language: "en" | "sw";
   serviceLine: string;
   facilityName: string;

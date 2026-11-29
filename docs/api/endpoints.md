@@ -93,5 +93,5 @@ Approval means: the routes, fields, status values and role rules in this file ar
 
 | Team | Reviewer | Approved (date) |
 |---|---|---|
-| Backend | | |
-| Frontend | | |
+| Backend | Edwin420s | 2026-11-29 |
+| Frontend | Suleiman / Joy | 2026-11-29 |
