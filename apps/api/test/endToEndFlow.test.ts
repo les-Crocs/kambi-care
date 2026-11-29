@@ -20,7 +20,7 @@ describe("End-to-End Hospital & Outreach Flow", () => {
     coordinatorToken = tokenService.generateToken({
       userId: "usr-coordinator-1",
       email: "coord@kambicare.org",
-      role: Role.CAMP_COORDINATOR,
+      role: Role.OUTREACH_LEAD,
     });
     officerToken = tokenService.generateToken({
       userId: officerId,

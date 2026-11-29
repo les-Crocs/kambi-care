@@ -16,7 +16,7 @@ import type {
 
 export const officer: SessionUser = { userId: "usr-officer-01", email: "officer1@example.test", role: "FOLLOW_UP_OFFICER", name: "Test Officer One" };
 export const otherOfficerId = "usr-officer-02";
-export const coordinator: SessionUser = { userId: "usr-coord-01", email: "coord@example.test", role: "CAMP_COORDINATOR", name: "Test Coordinator" };
+export const coordinator: SessionUser = { userId: "usr-coord-01", email: "coord@example.test", role: "OUTREACH_LEAD", name: "Test Coordinator" };
 export const clinician: SessionUser = { userId: "usr-clin-01", email: "clin@example.test", role: "CLINICIAN", name: "Test Clinician" };
 export const frontDesk: SessionUser = { userId: "usr-fd-01", email: "fd@example.test", role: "FRONT_DESK", name: "Test Front Desk" };
 

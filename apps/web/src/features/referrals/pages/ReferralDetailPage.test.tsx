@@ -69,7 +69,7 @@ describe("Referral detail", () => {
   it("doesn't request audit logs for roles that can't see them", async () => {
     const api = detailApi(officer);
     renderApp(PATH, { user: officer });
-    expect(await screen.findByText("The audit history is available to camp coordinators and supervisors.")).toBeInTheDocument();
+    expect(await screen.findByText("The audit history is available to outreach leads and supervisors.")).toBeInTheDocument();
     expect(api.callsTo("GET", "/audit-logs")).toHaveLength(0);
   });
 

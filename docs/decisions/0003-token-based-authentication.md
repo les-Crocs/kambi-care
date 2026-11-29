@@ -11,12 +11,12 @@ Initial API prototypes used a stub `x-actor-id` HTTP header. This created two se
 2. Tokens are signed using HMAC-SHA256 with a configurable secret key (`JWT_SECRET`).
 3. Payload carries authenticated user metadata: `{ userId, email, role, name, exp, iat }`.
 4. Role-based access control middleware (`requireRole(...)`) protects every route, enforcing the 5 standard hospital roles:
-   - `CAMP_COORDINATOR`
+   - `OUTREACH_LEAD`
    - `CLINICIAN`
    - `FRONT_DESK`
    - `FOLLOW_UP_OFFICER`
    - `SUPERVISOR`
-5. Ownership validation: When a `FOLLOW_UP_OFFICER` acts on a referral, the referral's `assignedOfficerId` must match the authenticated `actorId` (or 403 `NOT_CURRENT_OWNER` is returned), unless overridden by a `SUPERVISOR` or `CAMP_COORDINATOR`.
+5. Ownership validation: When a `FOLLOW_UP_OFFICER` acts on a referral, the referral's `assignedOfficerId` must match the authenticated `actorId` (or 403 `NOT_CURRENT_OWNER` is returned), unless overridden by a `SUPERVISOR` or `OUTREACH_LEAD`.
 6. Passwords are securely hashed using cryptographic scrypt derivation (`crypto.scryptSync`).
 
 ## Consequences

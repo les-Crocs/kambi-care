@@ -723,10 +723,10 @@ export class ReferralApplicationService {
     actorId: string,
     actorRole: Role
   ): void {
-    // Supervisors and Camp Coordinators can act on or override any referral
+    // Supervisors and Outreach Leads can act on or override any referral
     if (
       actorRole === Role.SUPERVISOR ||
-      actorRole === Role.CAMP_COORDINATOR ||
+      actorRole === Role.OUTREACH_LEAD ||
       actorRole === Role.CLINICIAN ||
       actorRole === Role.FRONT_DESK
     ) {

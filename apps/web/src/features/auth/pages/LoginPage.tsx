@@ -17,7 +17,7 @@ const DEMO_ACCOUNTS = [
   { email: "officer1@kambicare.org", role: "Follow-up officer" },
   { email: "frontdesk@kambicare.org", role: "Front desk" },
   { email: "clinician@kambicare.org", role: "Clinician" },
-  { email: "coordinator@kambicare.org", role: "Camp coordinator" },
+  { email: "coordinator@kambicare.org", role: "Outreach lead" },
   { email: "supervisor@kambicare.org", role: "Supervisor" },
 ];
 

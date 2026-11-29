@@ -18,7 +18,7 @@
 - **Assumption**: API operations must enforce authenticated user identities and role gates. A Follow-up Officer cannot modify or log calls against another officer's assigned referral without explicit reassignment.
 - **Resolution**:
   - Implemented JWT token authentication replacing `x-actor-id`.
-  - Implemented role guards for 5 hospital roles (`CAMP_COORDINATOR`, `CLINICIAN`, `FRONT_DESK`, `FOLLOW_UP_OFFICER`, `SUPERVISOR`).
+  - Implemented role guards for 5 hospital roles (`OUTREACH_LEAD`, `CLINICIAN`, `FRONT_DESK`, `FOLLOW_UP_OFFICER`, `SUPERVISOR`).
   - Implemented 403 `NOT_CURRENT_OWNER` protection when an officer attempts to operate on unowned referrals.
   - Implemented full role test coverage in `test/rolesAndSecurity.test.ts`.
 

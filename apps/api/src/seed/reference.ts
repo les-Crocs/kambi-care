@@ -117,7 +117,7 @@ export const LAST_NAMES = [
 // Same IDs as the default users seeded by authApplicationService.seedDefaultUsers(),
 // so seed records point at real backend accounts.
 export const STAFF: readonly { id: string; name: string; role: string }[] = [
-  { id: "usr-coordinator-01", name: "Faith Mutua", role: "CAMP_COORDINATOR" },
+  { id: "usr-coordinator-01", name: "Faith Mutua", role: "OUTREACH_LEAD" },
   { id: "usr-clinician-01", name: "Dr. Peter Kamau", role: "CLINICIAN" },
   { id: "usr-frontdesk-01", name: "Amina Hassan", role: "FRONT_DESK" },
   { id: "usr-officer-01", name: "Grace Achieng", role: "FOLLOW_UP_OFFICER" },

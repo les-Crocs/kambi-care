@@ -12,11 +12,11 @@ export function createAuditRouter(
   const router = Router();
   const auth = createAuthMiddleware(tokenService);
 
-  // GET /audit-logs (Camp Coordinator, Supervisor)
+  // GET /audit-logs (Outreach Lead, Supervisor)
   router.get(
     "/audit-logs",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const { actorId, entityType, entityId, limit } = req.query;

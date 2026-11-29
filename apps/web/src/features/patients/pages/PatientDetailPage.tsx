@@ -96,7 +96,7 @@ export function PatientDetailPage() {
               {referrals.data && referrals.data.length === 0 && (
                 <p className="text-sm text-slate-500">
                   No referrals for this patient yet.
-                  {!mayRefer && " Referrals are created by clinicians, camp coordinators and supervisors."}
+                  {!mayRefer && " Referrals are created by clinicians, outreach leads and supervisors."}
                 </p>
               )}
               {referrals.data && referrals.data.length > 0 && (

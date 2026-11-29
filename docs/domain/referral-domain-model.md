@@ -49,7 +49,7 @@
 ```
 
 ### Transition Invariants
-1. **Ownership**: Only the assigned `FOLLOW_UP_OFFICER` (or a `SUPERVISOR`/`CAMP_COORDINATOR`) can update a referral or record contact attempts.
+1. **Ownership**: Only the assigned `FOLLOW_UP_OFFICER` (or a `SUPERVISOR`/`OUTREACH_LEAD`) can update a referral or record contact attempts.
 2. **Attendance**: Only referrals in `BOOKED` status can transition to `ATTENDED`.
 3. **Immutability of Closed Referrals**: Referrals in `CLOSED` status cannot accept new bookings or contact attempts.
 4. **Queue Eligibility**:

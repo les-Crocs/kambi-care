@@ -22,7 +22,7 @@
 ### Slice 4: Authentication & Role-Based Authorization (Done - Resolves Issue #2 Part B & A-22)
 - Replaced development stub `x-actor-id` with HMAC-SHA256 JWT tokens.
 - Secure password hashing using cryptographic scrypt.
-- Role checks for 5 staff roles (`CAMP_COORDINATOR`, `CLINICIAN`, `FRONT_DESK`, `FOLLOW_UP_OFFICER`, `SUPERVISOR`).
+- Role checks for 5 staff roles (`OUTREACH_LEAD`, `CLINICIAN`, `FRONT_DESK`, `FOLLOW_UP_OFFICER`, `SUPERVISOR`).
 - 403 `NOT_CURRENT_OWNER` enforcement for follow-up officers.
 - Permanent audit log tracking authenticated actor ID and role.
 - Comprehensive role authorization tests (`test/rolesAndSecurity.test.ts`).

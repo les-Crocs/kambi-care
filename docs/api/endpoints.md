@@ -39,16 +39,16 @@ Status legend: **Live** = implemented and verified with automated tests.
 | `GET` | `/queue/today` | Live | Referrals needing action today, with count (`{ "count": 12, "items": [...] }`) | All staff |
 | `GET` | `/referrals?status=&camp=&serviceLine=&assignedOfficerId=` | Live | Filter and list referrals | All staff |
 | `GET` | `/referrals/:id` | Live | Referral details, patient info, contact history, booking | All staff |
-| `POST` | `/referrals` | Live | Create clinical referral | `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/contact-attempts` | Live | Record call or SMS attempt (`{ channel, outcome, note?, nextActionDueOn? }`) | `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/booking` | Live | Book appointment slot (`{ slotId }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/booking/cancel` | Live | Cancel appointment booking and release slot (`{ reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/booking/reschedule` | Live | Reschedule appointment to new slot (`{ newSlotId, reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/no-show` | Live | Mark patient as no-show and re-flag for follow-up (`{ reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals` | Live | Create clinical referral | `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/contact-attempts` | Live | Record call or SMS attempt (`{ channel, outcome, note?, nextActionDueOn? }`) | `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/booking` | Live | Book appointment slot (`{ slotId }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/booking/cancel` | Live | Cancel appointment booking and release slot (`{ reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/booking/reschedule` | Live | Reschedule appointment to new slot (`{ newSlotId, reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/no-show` | Live | Mark patient as no-show and re-flag for follow-up (`{ reason? }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
 | `POST` | `/referrals/:id/escalate` | Live | Escalate referral requiring supervisory action (`{ reason }`) | All authenticated staff |
 | `GET` | `/referrals/:id/communications` | Live | List communications & SMS history for referral | All authenticated staff |
-| `POST` | `/referrals/:id/communications` | Live | Record/send outreach communication message (`{ channel, message, recipientPhone? }`) | `FOLLOW_UP_OFFICER`, `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/assign` | Live | Assign follow-up officer (`{ officerId }`) | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/communications` | Live | Record/send outreach communication message (`{ channel, message, recipientPhone? }`) | `FOLLOW_UP_OFFICER`, `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/assign` | Live | Assign follow-up officer (`{ officerId }`) | `OUTREACH_LEAD`, `SUPERVISOR` |
 | `PATCH` | `/referrals/:id/status` | Live | Update status (`{ status, reason? }`) | Staff (Ownership enforced) |
 
 ---
@@ -58,7 +58,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
 | `GET` | `/slots?from=&to=&serviceLine=` | Live | List unbooked clinic slots | All staff |
-| `POST` | `/slots` | Live | Create clinic slot | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/slots` | Live | Create clinic slot | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ---
 
@@ -70,9 +70,9 @@ Status legend: **Live** = implemented and verified with automated tests.
 | `GET` | `/patients/:id` | Live | View patient record | All staff |
 | `POST` | `/patients` | Live | Register patient intake | All staff |
 | `GET` | `/camps` | Live | List outreach camps | All staff |
-| `POST` | `/camps` | Live | Create outreach camp | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/camps` | Live | Create outreach camp | `OUTREACH_LEAD`, `SUPERVISOR` |
 | `GET` | `/camps/:id` | Live | View camp details | All staff |
-| `POST` | `/camps/:id/visits` | Live | Record patient attendance | `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/camps/:id/visits` | Live | Record patient attendance | `FRONT_DESK`, `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR` |
 | `POST` | `/camps/:id/screenings` | Live | Record triage vitals/screenings | `CLINICIAN`, `SUPERVISOR` |
 
 ---
@@ -81,9 +81,9 @@ Status legend: **Live** = implemented and verified with automated tests.
 
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
-| `POST` | `/claude/draft-message` | Live | Drafts culturally tailored English/Kiswahili SMS (`{ referralId, templateType?, language? }`) | Staff (`FOLLOW_UP_OFFICER`, `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR`) |
+| `POST` | `/claude/draft-message` | Live | Drafts culturally tailored English/Kiswahili SMS (`{ referralId, templateType?, language? }`) | Staff (`FOLLOW_UP_OFFICER`, `FRONT_DESK`, `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR`) |
 | `POST` | `/claude/summarize-referral` | Live | Executive administrative overview: what happened last and next operational action (`{ referralId }`) | All authenticated staff |
-| `GET` | `/claude/operational-insights` | Live | Camp manager outreach bottleneck analysis and actionable recommendations | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `GET` | `/claude/operational-insights` | Live | Camp manager outreach bottleneck analysis and actionable recommendations | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ---
 
@@ -91,7 +91,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
-| `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ---
 
@@ -100,7 +100,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
 | `GET` | `/lab-orders?referralId=&patientId=&status=` | Live | List laboratory test orders with optional filters | All staff |
-| `POST` | `/lab-orders` | Live | Request laboratory investigation (`{ referralId, testType, notes? }`) | `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/lab-orders` | Live | Request laboratory investigation (`{ referralId, testType, notes? }`) | `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR` |
 | `GET` | `/lab-orders/:id` | Live | Get laboratory order details | All staff |
 | `PATCH` | `/lab-orders/:id` | Live | Update status (`SAMPLE_COLLECTED`, `RESULT_READY`, `PATIENT_NOTIFIED`) | All authenticated staff |
 
@@ -111,7 +111,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
 | `GET` | `/metrics/follow-up` | Live | Success metrics: contact rate, booking rate, attendance rate, overdue count, unowned count | All authenticated staff |
-| `POST` | `/jobs/evaluate-overdue` | Live | Background scheduled job to evaluate overdue referrals | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/jobs/evaluate-overdue` | Live | Background scheduled job to evaluate overdue referrals | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ### Intermittent Network & Offline Retry Protocol
 Mutating HTTP endpoints support the `Idempotency-Key` (or `X-Idempotency-Key`) header. When health camp staff operate under intermittent 2G/3G connectivity and connection drops occur during request delivery, the client safely replays the identical request with the same `Idempotency-Key`. The server returns the cached response with `X-Idempotency-Replay: true`, guaranteeing safe zero-duplication execution.

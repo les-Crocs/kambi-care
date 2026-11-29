@@ -110,7 +110,7 @@ export class AuthApplicationService {
         name: "Faith Mutua",
         email: "coordinator@kambicare.org",
         password: defaultPassword,
-        role: Role.CAMP_COORDINATOR,
+        role: Role.OUTREACH_LEAD,
       },
       {
         id: "usr-clinician-01",
