@@ -15,18 +15,27 @@ describe("contact attempt rules", () => {
   });
 
   it("accepts today as a due date and rejects yesterday", () => {
-    const base = { ...emptyContactAttempt, outcome: "NO_ANSWER" as const };
+    const base = { ...emptyContactAttempt(), outcome: "NO_ANSWER" as const };
     expect(validateContactAttempt({ ...base, nextActionDueOn: "2026-11-29" }, today)).toEqual({});
     expect(validateContactAttempt({ ...base, nextActionDueOn: "2026-11-28" }, today).nextActionDueOn).toBeDefined();
   });
 
   it("rejects values outside the API enums", () => {
-    const errors = validateContactAttempt({ ...emptyContactAttempt, channel: "PHONE_CALL" as never, outcome: "REACHED_CONFIRMED" as never }, today);
+    const errors = validateContactAttempt({ ...emptyContactAttempt(), channel: "PHONE_CALL" as never, outcome: "REACHED_CONFIRMED" as never }, today);
     expect(errors.channel).toBeDefined();
     expect(errors.outcome).toBeDefined();
   });
 
   it("leaves empty optional fields out of the request", () => {
-    expect(toContactAttemptRequest({ channel: "call", outcome: "REACHED", note: "   ", nextActionDueOn: "" })).toEqual({ channel: "call", outcome: "REACHED" });
+    expect(toContactAttemptRequest({ channel: "call", outcome: "REACHED", note: "   ", nextActionDueOn: "", templateLanguage: "sw" })).toEqual({
+      channel: "call",
+      outcome: "REACHED",
+      templateLanguage: "sw",
+    });
+  });
+
+  it("defaults the language to the patient's preferred language", () => {
+    expect(emptyContactAttempt("sw").templateLanguage).toBe("sw");
+    expect(emptyContactAttempt().templateLanguage).toBe("en");
   });
 });
