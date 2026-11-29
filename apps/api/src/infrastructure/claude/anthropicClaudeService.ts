@@ -25,7 +25,6 @@ export class AnthropicClaudeService implements IClaudeService {
       try {
         const prompt = `You are a healthcare operations assistant for KambiCare, a health camp referral management system in Kenya.
 Task: Draft a respectful, clear, and reassuring SMS/message for patient follow-up.
-Recipient Name: ${params.patientName}
 Language: ${params.language === "sw" ? "Kiswahili" : "English"}
 Service Line: ${params.serviceLine}
 Facility: ${params.facilityName}
@@ -33,16 +32,22 @@ Template Type: ${params.templateType}
 ${params.appointmentDate ? `Appointment Date: ${params.appointmentDate}` : ""}
 
 Guidelines:
+- Privacy & KDPA Compliance: Do NOT include patient names or specific diagnosis numbers to safeguard privacy on shared family phones.
 - If language is Kiswahili, use natural Kenyan Kiswahili (Sanifu).
 - Keep length suitable for standard SMS (under 160 characters if possible, or 2 segments max).
-- Do NOT include sensitive clinical diagnoses or glucose/blood pressure numbers (to safeguard privacy on shared family phones).
 - Emphasize that staff are here to help them access needed care.
 - Return ONLY the drafted message text with no conversational preamble or markdown quotes.`;
 
         const responseText = await this.callAnthropicApi(prompt, 200);
         if (responseText) {
+          const trimmed = responseText.trim();
+          const draft = params.patientName
+            ? trimmed
+                .replace(/^Habari\b/i, `Habari ${params.patientName}`)
+                .replace(/^Hello\b/i, `Hello ${params.patientName}`)
+            : trimmed;
           return {
-            draft: responseText.trim(),
+            draft,
             language: params.language,
             model: this.model,
           };
@@ -186,18 +191,20 @@ Output valid JSON:
   private generateFallbackDraft(params: DraftMessageParams): string {
     const isSwahili = params.language === "sw";
     const dateStr = params.appointmentDate || (isSwahili ? "tarehe uliyopangiwa" : "your scheduled date");
+    const greetingSw = params.patientName ? `Habari ${params.patientName}` : "Habari";
+    const greetingEn = params.patientName ? `Hello ${params.patientName}` : "Hello";
 
     if (params.templateType === "APPOINTMENT_REMINDER") {
       if (isSwahili) {
-        return `Habari ${params.patientName}, tunakukumbusha kuhusu miadi yako ya kliniki ya ${params.serviceLine} tarehe ${dateStr} katika ${params.facilityName}. Tafadhali wasiliana nasi iwapo unahitaji kubadilisha muda.`;
+        return `${greetingSw}, tunakukumbusha kuhusu miadi yako ya kliniki ya ${params.serviceLine} tarehe ${dateStr} katika ${params.facilityName}. Tafadhali wasiliana nasi iwapo unahitaji kubadilisha muda.`;
       }
-      return `Hello ${params.patientName}, this is a reminder for your upcoming ${params.serviceLine} appointment on ${dateStr} at ${params.facilityName}. Please contact us if you need to reschedule.`;
+      return `${greetingEn}, this is a reminder for your upcoming ${params.serviceLine} appointment on ${dateStr} at ${params.facilityName}. Please contact us if you need to reschedule.`;
     }
 
     if (isSwahili) {
-      return `Habari ${params.patientName}, kufuatia uchunguzi wako wa hivi karibuni kambini, tunakualika katika kituo cha ${params.facilityName} kwa ukaguzi wa ziada. Tuko hapa kukusaidia.`;
+      return `${greetingSw}, kufuatia uchunguzi wako wa hivi karibuni kambini, tunakualika katika kituo cha ${params.facilityName} kwa ukaguzi wa ziada. Tuko hapa kukusaidia.`;
     }
-    return `Hello ${params.patientName}, following your recent health camp screening, please visit ${params.facilityName} for your follow-up consultation. Our team is ready to assist you.`;
+    return `${greetingEn}, following your recent health camp screening, please visit ${params.facilityName} for your follow-up consultation. Our team is ready to assist you.`;
   }
 
   private generateFallbackSummary(params: ReferralSummaryParams): {
