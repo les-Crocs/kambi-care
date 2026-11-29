@@ -41,7 +41,7 @@ export function createPatientRouter(
     requireRole(
       Role.FRONT_DESK,
       Role.CLINICIAN,
-      Role.CAMP_COORDINATOR,
+      Role.OUTREACH_LEAD,
       Role.FOLLOW_UP_OFFICER,
       Role.SUPERVISOR
     ),

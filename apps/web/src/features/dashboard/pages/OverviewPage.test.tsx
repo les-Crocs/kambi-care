@@ -25,7 +25,7 @@ describe("Outreach overview", () => {
   it("doesn't call the insights endpoint for other roles", async () => {
     const api = mockApi({ ...sessionHandlers(officer), "GET /claude/operational-insights": () => insights });
     renderApp("/overview", { user: officer });
-    expect(await screen.findByText(/available to camp coordinators and supervisors/)).toBeInTheDocument();
+    expect(await screen.findByText(/available to outreach leads and supervisors/)).toBeInTheDocument();
     expect(api.callsTo("GET", "/claude/operational-insights")).toHaveLength(0);
   });
 });

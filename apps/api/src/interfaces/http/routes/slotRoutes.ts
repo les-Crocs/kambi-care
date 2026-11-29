@@ -31,7 +31,7 @@ export function createSlotRouter(
   router.post(
     "/slots",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (req, res, next) => {
       try {
         const slot = await slotService.createSlot(req.body);

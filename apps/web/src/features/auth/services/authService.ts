@@ -4,7 +4,7 @@ export interface UserProfile {
   id: string;
   name: string;
   email: string;
-  role: "CAMP_COORDINATOR" | "CLINICIAN" | "FRONT_DESK" | "FOLLOW_UP_OFFICER" | "SUPERVISOR";
+  role: "OUTREACH_LEAD" | "CLINICIAN" | "FRONT_DESK" | "FOLLOW_UP_OFFICER" | "SUPERVISOR";
 }
 
 export interface LoginResponse {

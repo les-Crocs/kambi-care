@@ -6,7 +6,7 @@ export function listCamps(signal?: AbortSignal): Promise<Camp[]> {
   return apiClient.get<Camp[]>("/camps", { signal });
 }
 
-/** POST /camps (camp coordinators and supervisors) */
+/** POST /camps (outreach leads and supervisors) */
 export function createCamp(payload: CreateCampRequest): Promise<Camp> {
   return apiClient.post<Camp>("/camps", payload);
 }

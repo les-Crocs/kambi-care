@@ -8,7 +8,7 @@
 
 // ---------- Enums (apps/api/src/domain/types.ts) ----------
 
-export const ROLES = ["CAMP_COORDINATOR", "CLINICIAN", "FRONT_DESK", "FOLLOW_UP_OFFICER", "SUPERVISOR"] as const;
+export const ROLES = ["OUTREACH_LEAD", "CLINICIAN", "FRONT_DESK", "FOLLOW_UP_OFFICER", "SUPERVISOR"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const REFERRAL_STATUSES = [

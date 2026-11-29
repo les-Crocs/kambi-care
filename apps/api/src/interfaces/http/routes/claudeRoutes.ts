@@ -21,7 +21,7 @@ export function createClaudeRouter(
       Role.FOLLOW_UP_OFFICER,
       Role.FRONT_DESK,
       Role.CLINICIAN,
-      Role.CAMP_COORDINATOR,
+      Role.OUTREACH_LEAD,
       Role.SUPERVISOR
     ),
     async (req, res, next) => {
@@ -67,7 +67,7 @@ export function createClaudeRouter(
   router.get(
     "/claude/operational-insights",
     auth,
-    requireRole(Role.CAMP_COORDINATOR, Role.SUPERVISOR),
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
     async (_req, res, next) => {
       try {
         const result = await claudeService.getOperationalInsights();

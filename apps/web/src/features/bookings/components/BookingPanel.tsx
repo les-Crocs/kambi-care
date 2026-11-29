@@ -114,7 +114,7 @@ export function BookingPanel({
 
           {slots.data && slots.data.length === 0 && (
             <InlineAlert tone="warning" title="No open slots">
-              There are no upcoming {serviceLineLabel(referral.serviceLine)} clinic slots. A camp coordinator or supervisor
+              There are no upcoming {serviceLineLabel(referral.serviceLine)} clinic slots. A outreach lead or supervisor
               needs to add slots before this referral can be booked.
             </InlineAlert>
           )}

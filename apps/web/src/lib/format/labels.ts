@@ -68,7 +68,7 @@ const CHANNEL_LABELS: Record<ContactChannel, string> = { call: "Phone call", sms
 export const channelLabel = (c: string) => CHANNEL_LABELS[c as ContactChannel] ?? humanize(c);
 
 const ROLE_LABELS: Record<Role, string> = {
-  CAMP_COORDINATOR: "Camp coordinator",
+  OUTREACH_LEAD: "Outreach lead",
   CLINICIAN: "Clinician",
   FRONT_DESK: "Front desk",
   FOLLOW_UP_OFFICER: "Follow-up officer",

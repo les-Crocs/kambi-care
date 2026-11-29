@@ -39,10 +39,10 @@ Status legend: **Live** = implemented and verified with automated tests.
 | `GET` | `/queue/today` | Live | Referrals needing action today, with count (`{ "count": 12, "items": [...] }`) | All staff |
 | `GET` | `/referrals?status=&camp=&serviceLine=&assignedOfficerId=` | Live | Filter and list referrals | All staff |
 | `GET` | `/referrals/:id` | Live | Referral details, patient info, contact history, booking | All staff |
-| `POST` | `/referrals` | Live | Create clinical referral | `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/contact-attempts` | Live | Record call or SMS attempt (`{ channel, outcome, note?, nextActionDueOn? }`) | `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/booking` | Live | Book appointment slot (`{ slotId }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `CAMP_COORDINATOR`, `SUPERVISOR` |
-| `POST` | `/referrals/:id/assign` | Live | Assign follow-up officer (`{ officerId }`) | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/referrals` | Live | Create clinical referral | `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/contact-attempts` | Live | Record call or SMS attempt (`{ channel, outcome, note?, nextActionDueOn? }`) | `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/booking` | Live | Book appointment slot (`{ slotId }`) | `FRONT_DESK`, `FOLLOW_UP_OFFICER` (Owned), `OUTREACH_LEAD`, `SUPERVISOR` |
+| `POST` | `/referrals/:id/assign` | Live | Assign follow-up officer (`{ officerId }`) | `OUTREACH_LEAD`, `SUPERVISOR` |
 | `PATCH` | `/referrals/:id/status` | Live | Update status (`{ status, reason? }`) | Staff (Ownership enforced) |
 
 ---
@@ -52,7 +52,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
 | `GET` | `/slots?from=&to=&serviceLine=` | Live | List unbooked clinic slots | All staff |
-| `POST` | `/slots` | Live | Create clinic slot | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/slots` | Live | Create clinic slot | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ---
 
@@ -64,9 +64,9 @@ Status legend: **Live** = implemented and verified with automated tests.
 | `GET` | `/patients/:id` | Live | View patient record | All staff |
 | `POST` | `/patients` | Live | Register patient intake | All staff |
 | `GET` | `/camps` | Live | List outreach camps | All staff |
-| `POST` | `/camps` | Live | Create outreach camp | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/camps` | Live | Create outreach camp | `OUTREACH_LEAD`, `SUPERVISOR` |
 | `GET` | `/camps/:id` | Live | View camp details | All staff |
-| `POST` | `/camps/:id/visits` | Live | Record patient attendance | `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `POST` | `/camps/:id/visits` | Live | Record patient attendance | `FRONT_DESK`, `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR` |
 | `POST` | `/camps/:id/screenings` | Live | Record triage vitals/screenings | `CLINICIAN`, `SUPERVISOR` |
 
 ---
@@ -75,9 +75,9 @@ Status legend: **Live** = implemented and verified with automated tests.
 
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
-| `POST` | `/claude/draft-message` | Live | Drafts culturally tailored English/Kiswahili SMS (`{ referralId, templateType?, language? }`) | Staff (`FOLLOW_UP_OFFICER`, `FRONT_DESK`, `CLINICIAN`, `CAMP_COORDINATOR`, `SUPERVISOR`) |
+| `POST` | `/claude/draft-message` | Live | Drafts culturally tailored English/Kiswahili SMS (`{ referralId, templateType?, language? }`) | Staff (`FOLLOW_UP_OFFICER`, `FRONT_DESK`, `CLINICIAN`, `OUTREACH_LEAD`, `SUPERVISOR`) |
 | `POST` | `/claude/summarize-referral` | Live | Executive administrative overview: what happened last and next operational action (`{ referralId }`) | All authenticated staff |
-| `GET` | `/claude/operational-insights` | Live | Camp manager outreach bottleneck analysis and actionable recommendations | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `GET` | `/claude/operational-insights` | Live | Camp manager outreach bottleneck analysis and actionable recommendations | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ---
 
@@ -85,7 +85,7 @@ Status legend: **Live** = implemented and verified with automated tests.
 
 | Method | Path | Status | Purpose | Required Role |
 |---|---|---|---|---|
-| `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `CAMP_COORDINATOR`, `SUPERVISOR` |
+| `GET` | `/audit-logs?actorId=&entityType=&entityId=` | Live | Query immutable security audit log | `OUTREACH_LEAD`, `SUPERVISOR` |
 
 ## Sign-off
 

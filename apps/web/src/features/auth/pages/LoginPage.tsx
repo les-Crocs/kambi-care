@@ -116,7 +116,7 @@ export function LoginPage() {
                 onClick={() => handleQuickLogin("coordinator@kambicare.org")}
                 className="w-full text-left p-2 rounded border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-xs text-slate-700 transition-colors"
               >
-                <span className="font-semibold text-navy-950 block">Camp Coordinator (Faith Mutua)</span>
+                <span className="font-semibold text-navy-950 block">Outreach Lead (Faith Mutua)</span>
                 <span className="text-slate-500">coordinator@kambicare.org</span>
               </button>
             </div>

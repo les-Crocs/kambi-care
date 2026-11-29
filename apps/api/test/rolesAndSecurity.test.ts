@@ -27,7 +27,7 @@ describe("Role-Based Access Control (Resolving A-22)", () => {
     }
   });
 
-  describe("Camp Coordinator Role", () => {
+  describe("Outreach Lead Role", () => {
     it("can create outreach camps", async () => {
       const res = await request(app)
         .post("/camps")
