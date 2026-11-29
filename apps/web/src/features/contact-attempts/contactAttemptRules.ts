@@ -1,5 +1,5 @@
-import type { ContactChannel, ContactOutcome, RecordContactAttemptRequest } from "../../lib/api/contract";
-import { CONTACT_CHANNELS, CONTACT_OUTCOMES } from "../../lib/api/contract";
+import type { ContactChannel, ContactOutcome, PreferredLanguage, RecordContactAttemptRequest } from "../../lib/api/contract";
+import { CONTACT_CHANNELS, CONTACT_OUTCOMES, PREFERRED_LANGUAGES } from "../../lib/api/contract";
 import { toDateInputValue } from "../../lib/format/dates";
 
 /**
@@ -22,11 +22,15 @@ export interface ContactAttemptFormValues {
   outcome: ContactOutcome | "";
   nextActionDueOn: string; // YYYY-MM-DD or ""
   note: string;
+  /** Language of the SMS or call. Defaults to the patient's preferred language (A-26). */
+  templateLanguage: PreferredLanguage;
 }
 
 export type ContactAttemptErrors = Partial<Record<keyof ContactAttemptFormValues, string>>;
 
-export const emptyContactAttempt: ContactAttemptFormValues = { channel: "call", outcome: "", nextActionDueOn: "", note: "" };
+export function emptyContactAttempt(language: PreferredLanguage = "en"): ContactAttemptFormValues {
+  return { channel: "call", outcome: "", nextActionDueOn: "", note: "", templateLanguage: language };
+}
 
 export function requiresNextAction(outcome: ContactAttemptFormValues["outcome"]): boolean {
   return outcome !== "" && OUTCOMES_REQUIRING_NEXT_ACTION.has(outcome);
@@ -48,6 +52,8 @@ export function validateContactAttempt(values: ContactAttemptFormValues, today: 
     }
   }
 
+  if (!PREFERRED_LANGUAGES.includes(values.templateLanguage)) errors.templateLanguage = "Choose the language used.";
+
   if (values.note.length > NOTE_MAX_LENGTH) errors.note = `Keep the note under ${NOTE_MAX_LENGTH} characters.`;
 
   return errors;
@@ -60,5 +66,6 @@ export function toContactAttemptRequest(values: ContactAttemptFormValues): Recor
     outcome: values.outcome as ContactOutcome,
     note: values.note.trim() || undefined,
     nextActionDueOn: values.nextActionDueOn || undefined,
+    templateLanguage: values.templateLanguage,
   };
 }

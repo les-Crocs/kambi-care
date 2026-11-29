@@ -9,7 +9,7 @@ import { StatTile } from "../../../components/ui/StatTile";
 import { Section } from "../../../components/ui/Section";
 import { aggregateDashboardData } from "../dashboardAggregation";
 import { fetchTodayQueue, listReferrals, fetchFollowUpMetrics } from "../../referrals/services/referralService";
-import { fetchAvailableSlots } from "../../referrals/services/slotService";
+import { listAvailableSlots } from "../../bookings/services/slotService";
 
 export function OperationalDashboard() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -39,7 +39,7 @@ export function OperationalDashboard() {
 
   const slotsQuery = useQuery({
     queryKey: ["slots", "all"],
-    queryFn: ({ signal }) => fetchAvailableSlots(undefined, signal),
+    queryFn: ({ signal }) => listAvailableSlots({}, signal),
   });
 
   const metricsQuery = useQuery({

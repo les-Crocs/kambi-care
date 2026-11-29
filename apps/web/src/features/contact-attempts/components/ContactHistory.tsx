@@ -2,7 +2,7 @@ import { Badge } from "../../../components/ui/Badge";
 import { Section } from "../../../components/ui/Section";
 import type { ContactAttempt } from "../../../lib/api/contract";
 import { formatDate, formatDateTime } from "../../../lib/format/dates";
-import { channelLabel, outcomeLabel, outcomeTone } from "../../../lib/format/labels";
+import { channelLabel, languageLabel, outcomeLabel, outcomeTone } from "../../../lib/format/labels";
 
 /** Every call and SMS on this referral, oldest first; the latest attempt is marked. */
 export function ContactHistory({ attempts, currentUserId }: { attempts: ContactAttempt[]; currentUserId: string }) {
@@ -27,7 +27,12 @@ export function ContactHistory({ attempts, currentUserId }: { attempts: ContactA
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={outcomeTone(attempt.outcome)}>{outcomeLabel(attempt.outcome)}</Badge>
-                <span className="text-sm font-medium text-slate-800">{channelLabel(attempt.channel)}</span>
+                <span className="text-sm font-medium text-slate-800">
+                  {channelLabel(attempt.channel)}
+                  {attempt.templateLanguage && (
+                    <span className="font-normal text-slate-500"> · {languageLabel(attempt.templateLanguage)}</span>
+                  )}
+                </span>
                 {attempt.id === latestId && <Badge tone="info">Latest</Badge>}
               </div>
               <p className="mt-1 text-xs text-slate-500">

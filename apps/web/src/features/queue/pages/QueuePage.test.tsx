@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { coordinator, makeDetail, officer, queueItems } from "../../../test/fixtures";
+import { coordinator, makeDetail, makeQueueItem, officer, queueItems } from "../../../test/fixtures";
 import { apiError, mockApi, renderApp, sessionHandlers } from "../../../test/utils";
 
 const queue = { count: queueItems.length, items: queueItems };
@@ -145,6 +145,28 @@ describe("Today's follow-up queue", () => {
 
     await userEvent.click(cards()[0]!);
     expect(await screen.findByRole("heading", { level: 1, name: "Referral details" })).toBeInTheDocument();
+  });
+
+  it("renders a large queue in pages of 50 and resets paging when filters change", async () => {
+    const many = Array.from({ length: 120 }, (_, n) =>
+      makeQueueItem({ id: `ref-${n}`, priority: n < 10 ? "EMERGENCY" : "ROUTINE" }, { isOverdue: n % 2 === 0 }),
+    );
+    mockApi({ ...sessionHandlers(officer), "GET /queue/today": () => ({ count: many.length, items: many }) });
+    renderApp("/", { user: officer });
+
+    expect(await screen.findByText("120 referrals require action today")).toBeInTheDocument();
+    expect(cards()).toHaveLength(50);
+    expect(screen.getByText("Showing 50 of 120")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show 50 more (70 remaining)" }));
+    expect(cards()).toHaveLength(100);
+    await userEvent.click(screen.getByRole("button", { name: "Show 20 more (20 remaining)" }));
+    expect(cards()).toHaveLength(120);
+    expect(screen.queryByRole("button", { name: /more/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Overdue/ }));
+    expect(cards()).toHaveLength(50);
+    expect(screen.getByText("Showing 50 of 60 matching (120 in the queue)")).toBeInTheDocument();
   });
 
   it("refreshes on demand", async () => {

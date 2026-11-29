@@ -7,7 +7,12 @@ import { describeErrorCode, toApiError } from "../../../lib/api/errors";
 import { usePageTitle } from "../../../lib/utils/usePageTitle";
 import { useAuth } from "../AuthProvider";
 
-/** Fictional accounts seeded by the API in development (apps/api authApplicationService). */
+/**
+ * Fictional accounts the API seeds only with DEMO_DATA=1 or in tests
+ * (apps/api authApplicationService). Shown, and the password filled in, only
+ * in development builds, so these credentials never ship in a production bundle.
+ */
+const DEMO_PASSWORD = import.meta.env.DEV ? "Password123!" : "";
 const DEMO_ACCOUNTS = [
   { email: "officer1@kambicare.org", role: "Follow-up officer" },
   { email: "frontdesk@kambicare.org", role: "Front desk" },
@@ -112,29 +117,32 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <details className="mt-8 rounded-md border border-slate-200 bg-white p-3 text-sm" open>
-            <summary className="cursor-pointer font-medium text-slate-700">Demo accounts (development only)</summary>
-            <p className="mt-2 text-xs text-slate-500">
-              Fictional staff accounts seeded by the local API. The password is in the API's seed code.
-            </p>
-            <ul className="mt-2 space-y-1">
-              {DEMO_ACCOUNTS.map((account) => (
-                <li key={account.email}>
-                  <button
-                    type="button"
-                    className="w-full rounded px-2 py-1.5 text-left hover:bg-slate-50"
-                    onClick={() => {
-                      setEmail(account.email);
-                      setPassword("Password123!");
-                    }}
-                  >
-                    <span className="block font-mono text-xs text-slate-800">{account.email}</span>
-                    <span className="block text-xs text-slate-500">{account.role}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
+          {import.meta.env.DEV && (
+            <details className="mt-8 rounded-md border border-slate-200 bg-white p-3 text-sm">
+              <summary className="cursor-pointer font-medium text-slate-700">Demo accounts (development only)</summary>
+              <p className="mt-2 text-xs text-slate-500">
+                Fictional staff accounts seeded by the local API with DEMO_DATA=1. Choose one to fill in the sign-in form.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <li key={account.email}>
+                    <button
+                      type="button"
+                      className="w-full rounded px-2 py-1.5 text-left hover:bg-slate-50"
+                      onClick={() => {
+                        setEmail(account.email);
+                        setPassword(DEMO_PASSWORD);
+                        setFieldErrors({});
+                      }}
+                    >
+                      <span className="block font-mono text-xs text-slate-800">{account.email}</span>
+                      <span className="block text-xs text-slate-500">{account.role}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       </main>
     </div>

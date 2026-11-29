@@ -63,7 +63,7 @@ export function makeReferral(overrides: Partial<Referral> = {}): Referral {
 }
 
 export function makeQueueItem(referral: Partial<Referral> = {}, extra: Partial<Omit<QueueItem, "referral">> = {}): QueueItem {
-  return { referral: makeReferral(referral), patient: makePatient({ id: referral.patientId ?? "pat-0001" }), isOverdue: false, ...extra };
+  return { owner: null, referral: makeReferral(referral), patient: makePatient({ id: referral.patientId ?? "pat-0001" }), isOverdue: false, ...extra };
 }
 
 export const queueItems: QueueItem[] = [

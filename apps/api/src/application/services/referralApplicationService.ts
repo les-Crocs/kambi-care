@@ -151,16 +151,21 @@ export class ReferralApplicationService {
       referral: Referral;
       patient: any | null;
       isOverdue: boolean;
+      owner: { id: string; name: string } | null;
     }>;
   }> {
     const rawItems = await this.referralRepo.getTodayQueue(targetDate);
+    const users = this.userRepo ? await this.userRepo.list() : [];
+    const ownerNames = new Map(users.map((u) => [u.id, u.name]));
     const items = await Promise.all(
       rawItems.map(async (r) => {
         const patient = await this.patientRepo.findById(r.patientId);
+        const ownerId = r.assignedOfficerId;
         return {
           referral: r,
           patient,
           isOverdue: r.isOverdue(targetDate),
+          owner: ownerId ? { id: ownerId, name: ownerNames.get(ownerId) ?? ownerId } : null,
         };
       })
     );
@@ -187,6 +192,14 @@ export class ReferralApplicationService {
 
     if (!input.channel || !input.outcome) {
       throw new ValidationError("Channel and outcome are required");
+    }
+
+    // Next-step rule: every referral that is still open must have a next call date.
+    if (input.outcome !== ContactOutcome.DECLINED && !input.nextActionDueOn) {
+      throw new ValidationError(
+        "A next call date is required unless the patient declined",
+        "NEXT_ACTION_REQUIRED"
+      );
     }
 
     const nextActionDate = input.nextActionDueOn

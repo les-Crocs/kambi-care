@@ -115,20 +115,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (!response.ok) {
       const parsed = isJsonResponse(response) ? await readJson(response) : { ok: false as const };
       const code = parsed.ok ? extractErrorCode(parsed.value) : null;
-      if (response.status === 401) {
-        options.onUnauthorized?.(path);
-        if (typeof window !== "undefined") {
-          try {
-            window.localStorage?.removeItem("kambi_token");
-            window.localStorage?.removeItem("kambi_user");
-            if (window.location?.pathname && window.location.pathname !== "/login") {
-              window.location.href = "/login";
-            }
-          } catch {
-            // Ignore location redirect errors in mock test runners
-          }
-        }
-      }
+      if (response.status === 401) options.onUnauthorized?.(path);
       throw new ApiError(code ?? `HTTP_${response.status}`, response.status);
     }
 

@@ -104,3 +104,68 @@ describe("auto-assign at referral creation", () => {
     expect(days).toBeLessThan(7.1);
   });
 });
+
+describe("today's queue shows the owner's name", () => {
+  it("includes the owner name for owned referrals and null for unowned ones", async () => {
+    const instance = createAppInstance({ storageMode: "in-memory" });
+    await instance.init();
+    await instance.repositories.patient.create({
+      id: "P-Q", patientNumber: "PN-Q", firstName: "Queue", lastName: "Test",
+      phoneNumber: "+254 000 999002", gender: "M", age: 50, preferredLanguage: "en",
+      consentToContact: true, createdAt: new Date(),
+    });
+    const base = { patientId: "P-Q", campId: "C-Q", serviceLine: "HYPERTENSION", reason: "BP 180/110 mmHg", actorId: "usr-clinician-01", actorRole: Role.CLINICIAN };
+    await instance.services.referral.createReferral({ ...base, id: "R-Q1" });
+    await instance.services.referral.createReferral({ ...base, id: "R-Q2", assignedOfficerId: undefined });
+    const queue = await instance.services.referral.getTodayQueue(new Date(Date.now() + 365 * DAY));
+    const owned = queue.items.find((i) => i.referral.id === "R-Q1");
+    expect(owned?.owner?.name).toBe("Grace Achieng");
+    expect(queue.items.every((i) => i.owner === null || typeof i.owner.name === "string")).toBe(true);
+  });
+});
+
+describe("contact attempts must leave a next step", () => {
+  async function withReferral() {
+    const instance = createAppInstance({ storageMode: "in-memory" });
+    await instance.init();
+    await instance.repositories.patient.create({
+      id: "P-N", patientNumber: "PN-N", firstName: "Next", lastName: "Step",
+      phoneNumber: "+254 000 999003", gender: "F", age: 60, preferredLanguage: "sw",
+      consentToContact: true, createdAt: new Date(),
+    });
+    await instance.services.referral.createReferral({
+      id: "R-N", patientId: "P-N", campId: "C-N", serviceLine: "EYE", reason: "Reduced vision",
+      actorId: "usr-clinician-01", actorRole: Role.CLINICIAN,
+    });
+    return instance;
+  }
+
+  it("rejects an open outcome without a next call date", async () => {
+    const instance = await withReferral();
+    await expect(
+      instance.services.referral.recordContactAttempt("R-N", "usr-supervisor-01", Role.SUPERVISOR, {
+        channel: "call" as never,
+        outcome: "NO_ANSWER" as never,
+      })
+    ).rejects.toThrow(/next call date is required/);
+  });
+
+  it("accepts an open outcome with a next call date", async () => {
+    const instance = await withReferral();
+    const { referral } = await instance.services.referral.recordContactAttempt("R-N", "usr-supervisor-01", Role.SUPERVISOR, {
+      channel: "call" as never,
+      outcome: "CALLBACK_REQUESTED" as never,
+      nextActionDueOn: "2026-12-05",
+    });
+    expect(referral.nextActionDueOn).toBeDefined();
+  });
+
+  it("allows a declined referral without a next date", async () => {
+    const instance = await withReferral();
+    const { referral } = await instance.services.referral.recordContactAttempt("R-N", "usr-supervisor-01", Role.SUPERVISOR, {
+      channel: "call" as never,
+      outcome: "DECLINED" as never,
+    });
+    expect(referral.status).toBe("DECLINED");
+  });
+});

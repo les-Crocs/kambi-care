@@ -69,7 +69,29 @@ describe("Contact attempt form", () => {
     expect(within(f).getByLabelText(/Next action due/)).not.toBeRequired();
     await userEvent.click(within(f).getByRole("button", { name: "Save contact attempt" }));
     expect(await screen.findByText("Contact attempt recorded.")).toBeInTheDocument();
-    expect(api.callsTo("POST", "/referrals/ref-0001/contact-attempts")[0]!.body).toEqual({ channel: "call", outcome });
+    expect(api.callsTo("POST", "/referrals/ref-0001/contact-attempts")[0]!.body).toEqual({ channel: "call", outcome, templateLanguage: "sw" });
+  });
+
+  it("defaults the language to the patient's preferred language and sends the one chosen (A-26)", async () => {
+    const api = setup();
+    const f = await form();
+    expect(within(f).getByLabelText("Call language")).toHaveValue("sw");
+    await userEvent.click(within(f).getByRole("radio", { name: "SMS" }));
+    const language = within(f).getByLabelText("SMS language");
+    await userEvent.selectOptions(language, "en");
+    expect(within(f).getByText("Differs from the patient's preferred language.")).toBeInTheDocument();
+    await userEvent.selectOptions(within(f).getByLabelText(/Outcome/), "REACHED");
+    await userEvent.click(within(f).getByRole("button", { name: "Save contact attempt" }));
+    expect(await screen.findByText("Contact attempt recorded.")).toBeInTheDocument();
+    expect(api.callsTo("POST", "/referrals/ref-0001/contact-attempts")[0]!.body).toMatchObject({ channel: "sms", templateLanguage: "en" });
+    // The form resets to the patient's language for the next attempt.
+    expect(within(f).getByLabelText("Call language")).toHaveValue("sw");
+  });
+
+  it("shows the language of each attempt in the history (A-28)", async () => {
+    setup({ detail: makeDetail({ contactAttempts: [makeAttempt({ id: "att-sms", channel: "sms", templateLanguage: "sw" })] }) });
+    const [attempt] = await screen.findAllByTestId("contact-attempt");
+    expect(attempt).toHaveTextContent("SMS · Kiswahili");
   });
 
   it("rejects a next action date in the past", async () => {
@@ -93,7 +115,7 @@ describe("Contact attempt form", () => {
     expect(await screen.findByText("Contact attempt recorded.")).toBeInTheDocument();
     const calls = api.callsTo("POST", "/referrals/ref-0001/contact-attempts");
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.body).toEqual({ channel: "sms", outcome: "NO_ANSWER", nextActionDueOn: tomorrow(), note: "Phone off" });
+    expect(calls[0]!.body).toEqual({ channel: "sms", outcome: "NO_ANSWER", nextActionDueOn: tomorrow(), note: "Phone off", templateLanguage: "sw" });
   });
 
   it("shows the new status, resets the form and reloads the referral after success", async () => {
