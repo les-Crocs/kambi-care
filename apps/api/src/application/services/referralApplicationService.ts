@@ -147,16 +147,21 @@ export class ReferralApplicationService {
       referral: Referral;
       patient: any | null;
       isOverdue: boolean;
+      owner: { id: string; name: string } | null;
     }>;
   }> {
     const rawItems = await this.referralRepo.getTodayQueue(targetDate);
+    const users = this.userRepo ? await this.userRepo.list() : [];
+    const ownerNames = new Map(users.map((u) => [u.id, u.name]));
     const items = await Promise.all(
       rawItems.map(async (r) => {
         const patient = await this.patientRepo.findById(r.patientId);
+        const ownerId = r.assignedOfficerId;
         return {
           referral: r,
           patient,
           isOverdue: r.isOverdue(targetDate),
+          owner: ownerId ? { id: ownerId, name: ownerNames.get(ownerId) ?? ownerId } : null,
         };
       })
     );
