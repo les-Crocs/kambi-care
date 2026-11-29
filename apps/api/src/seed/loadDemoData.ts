@@ -21,11 +21,17 @@ export interface DemoLoadSummary {
 }
 
 // Loads the fictional seed into the repositories through their ports, so the same
-// code works for any storage adapter. Call it once, on an empty store.
+// code works for in-memory and PostgreSQL storage. Skips if data already exists.
 export async function loadDemoData(
   repos: DemoRepositories,
   options: GenerateOptions = {}
-): Promise<DemoLoadSummary> {
+): Promise<DemoLoadSummary | { skipped: true; reason: string }> {
+  // Idempotent: a restarted server with PostgreSQL already holds the demo data.
+  const existing = await repos.referral.list();
+  if (existing.length > 0) {
+    return { skipped: true, reason: `${existing.length} referrals already stored` };
+  }
+
   const data = generateSeed(options);
   const day = (iso: string) => new Date(`${iso}T00:00:00+03:00`);
 
