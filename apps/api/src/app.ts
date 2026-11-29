@@ -198,8 +198,8 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     }
     await authService.seedDefaultUsers();
     await slotService.seedSampleSlots();
-    // Fictional demo data, in-memory only. Enable with DEMO_DATA=1.
-    if (!isPostgres && process.env.DEMO_DATA === "1") {
+    // Fictional demo data, for in-memory or PostgreSQL storage. Enable with DEMO_DATA=1.
+    if (process.env.DEMO_DATA === "1") {
       const summary = await loadDemoData(repositories);
       console.log(`Loaded demo data: ${JSON.stringify(summary)}`);
     }
