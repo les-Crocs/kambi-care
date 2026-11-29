@@ -190,6 +190,14 @@ export class ReferralApplicationService {
       throw new ValidationError("Channel and outcome are required");
     }
 
+    // Next-step rule: every referral that is still open must have a next call date.
+    if (input.outcome !== ContactOutcome.DECLINED && !input.nextActionDueOn) {
+      throw new ValidationError(
+        "A next call date is required unless the patient declined",
+        "NEXT_ACTION_REQUIRED"
+      );
+    }
+
     const nextActionDate = input.nextActionDueOn
       ? new Date(input.nextActionDueOn)
       : undefined;
