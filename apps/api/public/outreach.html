@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach follow-up · demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; }
+    main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .tile { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+    .tile b { display: block; font-size: 28px; }
+    .tile.alert b { color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    tr.overdue { background: #fef2f2; }
+    .unowned { color: #b45309; font-weight: 600; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, button { padding: 8px 10px; font-size: 14px; }
+    button { background: #0f766e; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    #error { color: #b91c1c; margin-bottom: 12px; }
+    .note { color: #64748b; font-size: 13px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header><strong>Outreach follow-up</strong> · demo view</header>
+  <main>
+    <form id="login">
+      <input id="email" type="email" value="officer1@kambicare.org" aria-label="Email" />
+      <input id="password" type="password" value="Password123!" aria-label="Password" />
+      <button type="submit">Sign in</button>
+    </form>
+    <div id="error"></div>
+    <section class="tiles" id="tiles" hidden>
+      <div class="tile"><span>Open referrals</span><b id="open">–</b></div>
+      <div class="tile alert"><span>Uncalled</span><b id="uncalled">–</b></div>
+      <div class="tile alert"><span>Uncalled and overdue</span><b id="uncalledOverdue">–</b></div>
+      <div class="tile"><span>Unowned open</span><b id="unowned">–</b></div>
+      <div class="tile"><span>Needs action today</span><b id="today">–</b></div>
+    </section>
+    <table id="list" hidden>
+      <thead>
+        <tr><th>Referral</th><th>Service</th><th>Priority</th><th>Status</th><th>Owner</th><th>Next call due</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">Counts and referral IDs only. No patient names or phone numbers are shown on this page.</p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = null;
+
+    async function api(path) {
+      const res = await fetch(path, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error(res.status === 401 ? "Session expired. Sign in again." : "Server error " + res.status);
+      return res.json();
+    }
+
+    function label(s) { return (s || "").replace(/_/g, " ").toLowerCase(); }
+
+    async function load() {
+      const [summary, queue] = await Promise.all([api("/outreach/summary"), api("/queue/today")]);
+      $("open").textContent = summary.openReferrals;
+      $("uncalled").textContent = summary.uncalled;
+      $("uncalledOverdue").textContent = summary.uncalledOverdue;
+      $("unowned").textContent = summary.unownedOpen;
+      $("today").textContent = queue.count;
+      const tbody = $("list").querySelector("tbody");
+      tbody.innerHTML = "";
+      for (const item of queue.items) {
+        const r = item.referral;
+        const tr = document.createElement("tr");
+        if (item.isOverdue) tr.className = "overdue";
+        const owner = item.owner ? item.owner.name : "Unowned";
+        const cells = [
+          r.id.slice(0, 12),
+          label(r.serviceLine),
+          label(r.priority) + (item.isOverdue ? " · overdue" : ""),
+          label(r.status),
+          owner,
+          r.nextActionDueOn ? r.nextActionDueOn.slice(0, 10) : "–",
+        ];
+        cells.forEach((text, i) => {
+          const td = document.createElement("td");
+          td.textContent = text;
+          if (i === 4 && !item.owner) td.className = "unowned";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+      $("tiles").hidden = false;
+      $("list").hidden = false;
+    }
+
+    $("login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("error").textContent = "";
+      try {
+        const res = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: $("email").value, password: $("password").value }),
+        });
+        if (!res.ok) throw new Error("Sign-in failed. Check the email and password.");
+        token = (await res.json()).token;
+        await load();
+      } catch (err) {
+        $("error").textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
