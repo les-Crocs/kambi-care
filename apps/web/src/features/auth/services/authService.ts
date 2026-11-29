@@ -1,4 +1,8 @@
 import { apiClient } from "../../../lib/api/client";
+import type { LoginRequest, LoginResponse, SessionUser } from "../../../lib/api/contract";
+import { tokenStorage } from "../../../lib/auth/tokenStorage";
+
+export type { LoginRequest, LoginResponse, SessionUser };
 
 export interface UserProfile {
   id: string;
@@ -7,15 +11,19 @@ export interface UserProfile {
   role: "CAMP_COORDINATOR" | "CLINICIAN" | "FRONT_DESK" | "FOLLOW_UP_OFFICER" | "SUPERVISOR";
 }
 
-export interface LoginResponse {
-  token: string;
-  user: UserProfile;
+export function login(credentials: LoginRequest): Promise<LoginResponse> {
+  return apiClient.post<LoginResponse>("/auth/login", credentials);
+}
+
+export async function fetchSessionUser(signal?: AbortSignal): Promise<SessionUser> {
+  const { user } = await apiClient.get<{ user: SessionUser }>("/auth/me", { signal });
+  return user;
 }
 
 export async function loginUser(email: string, password: string): Promise<LoginResponse> {
-  const result = await apiClient.post<LoginResponse>("/auth/login", { email, password });
+  const result = await login({ email, password });
+  tokenStorage.set(result.token);
   if (typeof window !== "undefined" && window.localStorage) {
-    window.localStorage.setItem("kambi_token", result.token);
     window.localStorage.setItem("kambi_user", JSON.stringify(result.user));
   }
   return result;
@@ -33,14 +41,13 @@ export function getStoredUser(): UserProfile | null {
 }
 
 export function logoutUser(): void {
+  tokenStorage.clear();
   if (typeof window !== "undefined" && window.localStorage) {
-    window.localStorage.removeItem("kambi_token");
     window.localStorage.removeItem("kambi_user");
     window.location.href = "/login";
   }
 }
 
 export function isUserAuthenticated(): boolean {
-  if (typeof window === "undefined" || !window.localStorage) return false;
-  return Boolean(window.localStorage.getItem("kambi_token"));
+  return Boolean(tokenStorage.get());
 }
