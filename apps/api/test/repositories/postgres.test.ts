@@ -8,6 +8,8 @@ import { PostgresReferralRepository } from "../../src/infrastructure/persistence
 import { PostgresAppointmentSlotRepository } from "../../src/infrastructure/persistence/postgres/postgresAppointmentSlotRepository.js";
 import { PostgresUserRepository } from "../../src/infrastructure/persistence/postgres/postgresUserRepository.js";
 import { PostgresAuditLogRepository } from "../../src/infrastructure/persistence/postgres/postgresAuditLogRepository.js";
+import { PostgresCommunicationRepository } from "../../src/infrastructure/persistence/postgres/postgresCommunicationRepository.js";
+import { PostgresLabOrderRepository } from "../../src/infrastructure/persistence/postgres/postgresLabOrderRepository.js";
 import { MigrationRunner } from "../../src/infrastructure/persistence/postgres/migrationRunner.js";
 
 const { Pool } = pg;
@@ -15,7 +17,8 @@ const { Pool } = pg;
 // Use test connection string (fallback to local socket if available)
 const connectionString =
   process.env.TEST_DATABASE_URL ||
-  "postgresql://skywalker@%2Ftmp%2Fpgsocket:54339/kambi_care_test";
+  process.env.DATABASE_URL ||
+  "postgresql://skywalker@127.0.0.1:54339/kambi_care_test?host=/tmp/pgsocket";
 
 const pool = new Pool({
   connectionString,
@@ -91,6 +94,8 @@ runRepositoryContractTests("PostgreSQL", async (): Promise<Repositories> => {
   const slot = new PostgresAppointmentSlotRepository(pool);
   const user = new PostgresUserRepository(pool);
   const audit = new PostgresAuditLogRepository(pool);
+  const communication = new PostgresCommunicationRepository(pool);
+  const lab = new PostgresLabOrderRepository(pool);
 
   return {
     patient,
@@ -100,8 +105,12 @@ runRepositoryContractTests("PostgreSQL", async (): Promise<Repositories> => {
     slot,
     user,
     audit,
+    communication,
+    lab,
     clear: async () => {
       await audit.clear();
+      await communication.clear();
+      await lab.clear();
       await referral.clear();
       await screening.clear();
       await camp.clear();
