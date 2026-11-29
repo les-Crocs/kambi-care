@@ -62,8 +62,8 @@ export function ContactAttemptForm({
       setValues(emptyContactAttempt(patientLanguage));
       setResultStatus(result.referral.status);
       toast.success("Contact attempt recorded.");
-    } catch {
-      // The error is shown from mutation.error below.
+    } catch (err) {
+      console.error("Contact attempt submission failed", err);
     } finally {
       inFlight.current = false;
     }
@@ -163,7 +163,7 @@ export function ContactAttemptForm({
               min={toDateInputValue()}
               value={values.nextActionDueOn}
               error={errors.nextActionDueOn}
-              hint={nextActionRequired ? "Required: the patient was not reached." : "Optional when the patient was reached."}
+              hint={nextActionRequired ? "Required: set when the next action is due." : "Optional: set a date for the next follow-up action."}
               onChange={(e) => update("nextActionDueOn", e.target.value)}
             />
           </div>

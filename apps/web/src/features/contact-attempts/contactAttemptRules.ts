@@ -5,14 +5,16 @@ import { toDateInputValue } from "../../lib/format/dates";
 /**
  * Outcomes where the patient was NOT reached. Business rule (Track 2 brief):
  * a next action is required. CALLBACK_REQUESTED is included because a callback
- * with no date would be lost. The backend doesn't enforce this rule, so the
- * frontend is the only guard.
+ * with no date would be lost. REACHED is included because the backend requires
+ * a next call date for every open contact attempt unless the patient declined.
+ * The backend enforces this rule (NEXT_ACTION_REQUIRED).
  */
 export const OUTCOMES_REQUIRING_NEXT_ACTION: ReadonlySet<ContactOutcome> = new Set<ContactOutcome>([
   "NO_ANSWER",
   "BUSY",
   "WRONG_NUMBER",
   "CALLBACK_REQUESTED",
+  "REACHED",
 ]);
 
 export const NOTE_MAX_LENGTH = 500;
@@ -43,7 +45,7 @@ export function validateContactAttempt(values: ContactAttemptFormValues, today: 
   if (!values.outcome || !CONTACT_OUTCOMES.includes(values.outcome)) errors.outcome = "Choose the outcome of this attempt.";
 
   if (requiresNextAction(values.outcome) && !values.nextActionDueOn) {
-    errors.nextActionDueOn = "The patient was not reached. Set when the next action is due.";
+    errors.nextActionDueOn = "Set when the next action is due.";
   } else if (values.nextActionDueOn) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(values.nextActionDueOn) || Number.isNaN(Date.parse(values.nextActionDueOn))) {
       errors.nextActionDueOn = "Enter a valid date.";

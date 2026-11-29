@@ -4,12 +4,12 @@ import { emptyContactAttempt, requiresNextAction, toContactAttemptRequest, valid
 const today = new Date(2026, 10, 29); // 29 Nov 2026, local
 
 describe("contact attempt rules", () => {
-  it("requires a next action only for not-reached outcomes", () => {
+  it("requires a next action for not-reached outcomes and for REACHED", () => {
     expect(requiresNextAction("NO_ANSWER")).toBe(true);
     expect(requiresNextAction("BUSY")).toBe(true);
     expect(requiresNextAction("WRONG_NUMBER")).toBe(true);
     expect(requiresNextAction("CALLBACK_REQUESTED")).toBe(true);
-    expect(requiresNextAction("REACHED")).toBe(false);
+    expect(requiresNextAction("REACHED")).toBe(true);
     expect(requiresNextAction("DECLINED")).toBe(false);
     expect(requiresNextAction("")).toBe(false);
   });
