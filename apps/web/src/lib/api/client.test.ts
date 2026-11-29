@@ -92,7 +92,7 @@ describe("createApiClient", () => {
   it("uses error.code from the documented error envelope and never keeps the server message", async () => {
     const { client } = setup(async () =>
       jsonResponse(
-        { error: { code: "REFERRAL_NOT_FOUND", message: "Referral for Jane Example (+254700000000) not found" } },
+        { error: { code: "REFERRAL_NOT_FOUND", message: "Referral for Jane Example (+254000000000) not found" } },
         { status: 404 },
       ),
     );

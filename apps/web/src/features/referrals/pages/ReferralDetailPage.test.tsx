@@ -24,7 +24,7 @@ describe("Referral detail", () => {
 
     const overview = await screen.findByRole("region", { name: "Referral overview" });
     expect(within(overview).getByText("Amani Fictional")).toBeInTheDocument();
-    expect(within(overview).getByText("+254700000001")).toHaveAttribute("href", "tel:+254700000001");
+    expect(within(overview).getByText("+254000000001")).toHaveAttribute("href", "tel:+254000000001");
     expect(within(overview).getByText("Elevated reading at camp screening; refer to clinic")).toBeInTheDocument();
     expect(within(overview).getByText("Diabetes")).toBeInTheDocument();
     expect(await within(overview).findByText("Test Outreach Camp (Test Ward)")).toBeInTheDocument();

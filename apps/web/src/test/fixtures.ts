@@ -39,7 +39,7 @@ export function makePatient(overrides: Partial<Patient> = {}): Patient {
     patientNumber: "KC-TEST-0001",
     firstName: "Amani",
     lastName: "Fictional",
-    phoneNumber: "+254700000001",
+    phoneNumber: "+254000000001",
     preferredLanguage: "sw",
     consentToContact: true,
     createdAt: iso(-10),

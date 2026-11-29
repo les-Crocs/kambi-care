@@ -6,7 +6,7 @@ import { apiError, mockApi, renderApp, sessionHandlers } from "../../../test/uti
 
 const patients = [
   makePatient(),
-  makePatient({ id: "pat-0002", firstName: "Baraka", lastName: "Sample", patientNumber: "KC-TEST-0002", phoneNumber: "+254700000222", consentToContact: false }),
+  makePatient({ id: "pat-0002", firstName: "Baraka", lastName: "Sample", patientNumber: "KC-TEST-0002", phoneNumber: "+254000000222", consentToContact: false }),
 ];
 
 describe("Patient lookup", () => {
@@ -27,7 +27,7 @@ describe("Patient lookup", () => {
     expect(await screen.findByText("Amani Fictional")).toBeInTheDocument();
     expect(screen.getByText("2 matches")).toBeInTheDocument();
     expect(screen.getByText("••• ••• 222")).toBeInTheDocument();
-    expect(screen.queryByText("+254700000222")).not.toBeInTheDocument();
+    expect(screen.queryByText("+254000000222")).not.toBeInTheDocument();
     expect(screen.getByText("No consent")).toBeInTheDocument();
     expect(api.callsTo("GET", "/patients").at(-1)!.query.get("q")).toBe("KC-TEST");
   });
@@ -85,7 +85,7 @@ describe("Patient registration", () => {
 
     await userEvent.type(within(form).getByLabelText(/First name/), "Zawadi");
     await userEvent.type(within(form).getByLabelText(/Last name/), "Testperson");
-    await userEvent.type(within(form).getByLabelText(/Phone number/), "+254700009999");
+    await userEvent.type(within(form).getByLabelText(/Phone number/), "+254000009999");
     await userEvent.selectOptions(within(form).getByLabelText("Gender"), "F");
     await userEvent.type(within(form).getByLabelText("Age"), "34");
     await userEvent.click(within(form).getByRole("checkbox", { name: /consented/ }));
@@ -96,7 +96,7 @@ describe("Patient registration", () => {
     expect(api.callsTo("POST", "/patients")[0]!.body).toEqual({
       firstName: "Zawadi",
       lastName: "Testperson",
-      phoneNumber: "+254700009999",
+      phoneNumber: "+254000009999",
       gender: "F",
       age: 34,
       preferredLanguage: "sw",
@@ -108,7 +108,7 @@ describe("Patient registration", () => {
     const { form } = await openForm(frontDesk, { "POST /patients": () => apiError(400, "INVALID_REQUEST", "First name required") });
     await userEvent.type(within(form).getByLabelText(/First name/), "Zawadi");
     await userEvent.type(within(form).getByLabelText(/Last name/), "Testperson");
-    await userEvent.type(within(form).getByLabelText(/Phone number/), "+254700009999");
+    await userEvent.type(within(form).getByLabelText(/Phone number/), "+254000009999");
     await userEvent.click(within(form).getByRole("button", { name: "Register patient" }));
     const alert = await within(form).findByRole("alert");
     expect(alert).toHaveTextContent("INVALID_REQUEST");
