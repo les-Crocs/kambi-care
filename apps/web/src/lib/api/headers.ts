@@ -1,14 +1,11 @@
+import { tokenStorage } from "../auth/tokenStorage";
+
 /**
  * Headers added to every API request.
  *
- * Attaches JWT Bearer authentication token when present in storage.
+ * Attaches the JWT Bearer token from POST /auth/login when there is a session.
  */
 export function getAuthHeaders(): Record<string, string> {
-  if (typeof window !== "undefined" && window.localStorage) {
-    const token = window.localStorage.getItem("kambi_token");
-    if (token) {
-      return { Authorization: `Bearer ${token}` };
-    }
-  }
-  return {};
+  const token = tokenStorage.get();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }

@@ -11,8 +11,8 @@
 - **Resolution**: Supported via `preferredLanguage` (`en` | `sw`) on patient registration and template selection. Sensitive clinical readings are excluded from SMS texts to protect privacy on shared family phones.
 
 ### A-03: Demo SMS Transmission
-- **Assumption**: Do not send live SMS messages during tests and demo runs to prevent external billing and delivery failures.
-- **Resolution**: `StubNotificationService` records formatted notification logs for staff verification.
+- **Assumption**: Do not send live SMS messages during tests and standard CI runs to prevent external billing and delivery failures.
+- **Resolution**: `StubNotificationService` records formatted notification logs for staff verification. A demo exception allows live SMS delivery via a Twilio adapter when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM` are explicitly set; this Twilio call is the only third-party runtime call in the system.
 
 ### A-22: Authentication, Authorization & Ownership Rules
 - **Assumption**: API operations must enforce authenticated user identities and role gates. A Follow-up Officer cannot modify or log calls against another officer's assigned referral without explicit reassignment.
@@ -44,7 +44,7 @@
 
 ### A-28: Demo Messaging Scope
 - **Decision**: Demonstrating capability matters more than full delivery. Log every SMS attempt and show a stubbed send, as in A-03.
-- **Resolution**: The demo shows the SMS attempt in the referral history with its language and outcome. No live SMS is sent.
+- **Resolution**: Automated test suites use the stub adapter with zero outbound network calls. Under the demo exception, when Twilio credentials are configured in `.env`, staff actions send real SMS exclusively to verified trial phones (team phones, since seed data is fictional), and the delivery status returned by Twilio is recorded in the referral's communication history. The Twilio call is the only third-party runtime call.
 
 ### A-29: Demo Recording Owner (Open)
 - **Decision**: Not yet assigned. Name one owner before the freeze. Write the demo script last, after the flow works.

@@ -1,6 +1,8 @@
 import { apiClient } from "../../../lib/api/client";
 import type { LoginRequest, LoginResponse, SessionUser } from "../../../lib/api/contract";
 
+export type { LoginRequest, LoginResponse, SessionUser };
+
 export function login(credentials: LoginRequest): Promise<LoginResponse> {
   return apiClient.post<LoginResponse>("/auth/login", credentials);
 }

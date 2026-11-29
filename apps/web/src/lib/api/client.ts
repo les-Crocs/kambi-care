@@ -28,12 +28,15 @@ export interface ApiClientOptions {
   getHeaders?: () => Record<string, string>;
   /** Injected in tests. Defaults to the global fetch, looked up on every call. */
   fetchImpl?: typeof fetch;
+  /** Called when an authenticated request gets a 401 (missing, invalid or expired session). */
+  onUnauthorized?: (path: string) => void;
 }
 
 export interface ApiClient {
   request<T>(path: string, options?: RequestOptions): Promise<T>;
   get<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
   post<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
+  patch<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
 }
 
 export function buildUrl(baseUrl: string, path: string, query?: Record<string, QueryValue>): string {
@@ -130,11 +133,20 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     request,
     get: (path, opts) => request(path, { ...opts, method: "GET" }),
     post: (path, body, opts) => request(path, { ...opts, method: "POST", body }),
+    patch: (path, body, opts) => request(path, { ...opts, method: "PATCH", body }),
   };
+}
+
+// The session layer registers itself here, so the client doesn't import React code.
+let unauthorizedHandler: ((path: string) => void) | null = null;
+
+export function setUnauthorizedHandler(handler: ((path: string) => void) | null): void {
+  unauthorizedHandler = handler;
 }
 
 export const apiClient = createApiClient({
   baseUrl: apiConfig.baseUrl,
   timeoutMs: apiConfig.timeoutMs,
   getHeaders: getAuthHeaders,
+  onUnauthorized: (path) => unauthorizedHandler?.(path),
 });

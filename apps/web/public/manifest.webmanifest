@@ -1,0 +1,17 @@
+{
+  "name": "Kambi Care Outreach",
+  "short_name": "KambiCare",
+  "description": "Community health camp referral follow-up and booking management",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#091224",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

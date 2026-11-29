@@ -65,6 +65,20 @@ export class InMemoryAppointmentSlotRepository implements IAppointmentSlotReposi
     return { ...updated };
   }
 
+  public async release(slotId: string): Promise<AppointmentSlot> {
+    const slot = this.slots.get(slotId);
+    if (!slot) {
+      throw new NotFoundError(`AppointmentSlot with id ${slotId} not found`);
+    }
+    const updated: AppointmentSlot = {
+      ...slot,
+      isBooked: false,
+      bookedReferralId: undefined,
+    };
+    this.slots.set(slotId, updated);
+    return { ...updated };
+  }
+
   public async clear(): Promise<void> {
     this.slots.clear();
   }
