@@ -42,6 +42,19 @@ export function createReferralRouter(
     }
   );
 
+  // GET /outreach/summary: counts for the outreach dashboard (any authenticated staff)
+  router.get(
+    "/outreach/summary",
+    auth,
+    async (_req, res, next) => {
+      try {
+        res.status(200).json(await referralService.getOutreachSummary());
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
   // GET /referrals
   router.get(
     "/referrals",
@@ -190,6 +203,160 @@ export function createReferralRouter(
           user.userId,
           user.role
         );
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /referrals/:id/booking/cancel
+  router.post(
+    "/referrals/:id/booking/cancel",
+    auth,
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const result = await referralService.cancelAppointment(
+          id,
+          req.body.reason,
+          user.userId,
+          user.role
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /referrals/:id/booking/reschedule
+  router.post(
+    "/referrals/:id/booking/reschedule",
+    auth,
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const result = await referralService.rescheduleAppointment(
+          id,
+          req.body.newSlotId,
+          req.body.reason,
+          user.userId,
+          user.role
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /referrals/:id/no-show
+  router.post(
+    "/referrals/:id/no-show",
+    auth,
+    requireRole(Role.FRONT_DESK, Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const result = await referralService.recordNoShow(
+          id,
+          req.body.reason,
+          user.userId,
+          user.role
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /referrals/:id/escalate
+  router.post(
+    "/referrals/:id/escalate",
+    auth,
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const result = await referralService.escalateReferral(
+          id,
+          req.body.reason,
+          user.userId,
+          user.role
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // GET /referrals/:id/communications
+  router.get(
+    "/referrals/:id/communications",
+    auth,
+    async (req, res, next) => {
+      try {
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const logs = await referralService.getCommunications(id);
+        res.status(200).json(logs);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /referrals/:id/communications
+  router.post(
+    "/referrals/:id/communications",
+    auth,
+    requireRole(Role.FOLLOW_UP_OFFICER, Role.OUTREACH_LEAD, Role.SUPERVISOR),
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const log = await referralService.sendCommunication(
+          id,
+          req.body,
+          user.userId,
+          user.role
+        );
+        res.status(201).json(log);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // GET /metrics/follow-up
+  router.get(
+    "/metrics/follow-up",
+    auth,
+    async (_req, res, next) => {
+      try {
+        const metrics = await referralService.getSuccessMetrics();
+        res.status(200).json(metrics);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // POST /jobs/evaluate-overdue
+  router.post(
+    "/jobs/evaluate-overdue",
+    auth,
+    requireRole(Role.OUTREACH_LEAD, Role.SUPERVISOR),
+    async (_req, res, next) => {
+      try {
+        const result = await referralService.evaluateOverdueReferrals();
         res.status(200).json(result);
       } catch (err) {
         next(err);

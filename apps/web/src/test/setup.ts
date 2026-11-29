@@ -16,4 +16,6 @@ globalThis.Request = TestRequest as typeof Request;
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });

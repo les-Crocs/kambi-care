@@ -1,128 +1,150 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { Card } from "../../../components/ui/Card";
+import { useState, type FormEvent } from "react";
+import { Navigate, useLocation } from "react-router";
+import { InlineAlert } from "../../../components/feedback/InlineAlert";
 import { Button } from "../../../components/ui/Button";
 import { TextField } from "../../../components/ui/Field";
-import { loginUser } from "../services/authService";
+import { describeErrorCode, toApiError } from "../../../lib/api/errors";
 import { usePageTitle } from "../../../lib/utils/usePageTitle";
+import { useAuth } from "../AuthProvider";
+
+/**
+ * Fictional accounts the API seeds only with DEMO_DATA=1 or in tests
+ * (apps/api authApplicationService). Shown, and the password filled in, only
+ * in development builds, so these credentials never ship in a production bundle.
+ */
+const DEMO_PASSWORD = import.meta.env.DEV ? "Password123!" : "";
+const DEMO_ACCOUNTS = [
+  { email: "officer1@kambicare.org", role: "Follow-up officer" },
+  { email: "frontdesk@kambicare.org", role: "Front desk" },
+  { email: "clinician@kambicare.org", role: "Clinician" },
+  { email: "coordinator@kambicare.org", role: "Outreach lead" },
+  { email: "supervisor@kambicare.org", role: "Supervisor" },
+];
 
 export function LoginPage() {
-  usePageTitle("Staff Login");
-  const navigate = useNavigate();
+  usePageTitle("Sign in");
+  const { status, login, sessionExpired } = useAuth();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password) {
-      setError("Email and password are required.");
-      return;
-    }
+  if (status === "authenticated") return <Navigate to={from} replace />;
 
-    setLoading(true);
-    setError(null);
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (submitting) return;
+    const errors: typeof fieldErrors = {};
+    if (!email.trim()) errors.email = "Enter your work email.";
+    if (!password) errors.password = "Enter your password.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
+
+    setSubmitting(true);
+    setErrorCode(null);
     try {
-      await loginUser(email.trim(), password);
-      navigate("/");
-    } catch {
-      setError("Invalid email or password. Please try again.");
-    } finally {
-      setLoading(false);
+      await login({ email: email.trim(), password });
+    } catch (error) {
+      setErrorCode(toApiError(error).code);
+      setSubmitting(false);
     }
-  };
-
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword("Password123!");
-    setError(null);
-  };
+  }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex size-12 items-center justify-center rounded-xl bg-navy-950 text-white font-bold text-xl shadow-md">
-            KC
+    <div className="flex min-h-dvh flex-col bg-slate-50 md:flex-row">
+      <aside className="bg-navy-950 px-6 py-8 text-white md:flex md:w-[42%] md:flex-col md:justify-between md:px-12 md:py-12">
+        <div className="flex items-center gap-3">
+          <img src="/favicon.svg" alt="" className="size-9 rounded-md" />
+          <div className="leading-tight">
+            <p className="font-semibold">Kambi Care</p>
+            <p className="text-sm text-navy-200">Camp follow-up</p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-navy-950">Kambi Care Staff Portal</h1>
-          <p className="text-sm text-slate-600">
-            Secure clinical authentication for outreach & referral management
+        </div>
+        <div className="mt-8 hidden max-w-sm md:block">
+          <p className="text-2xl font-semibold tracking-tight">Every camp referral gets an owner, a next step and a record.</p>
+          <p className="mt-3 text-sm text-navy-200">
+            For front desk, outreach and clinical staff. Staff decide; the tool records and prompts.
           </p>
         </div>
+        <p className="mt-6 hidden text-xs text-navy-300 md:block">Authorised staff only. Activity is audit-logged.</p>
+      </aside>
 
-        <Card className="p-6 space-y-5 border-slate-200 shadow-sm">
-          {error && (
-            <div role="alert" className="p-3 bg-red-50 text-red-800 text-xs rounded border border-red-200 font-medium">
-              {error}
-            </div>
+      <main className="flex flex-1 items-start justify-center px-4 py-10 md:items-center">
+        <div className="w-full max-w-sm">
+          <h1 className="text-xl font-semibold text-navy-950">Sign in</h1>
+          <p className="mt-1 text-sm text-slate-600">Use your Kambi Care staff account.</p>
+
+          {sessionExpired && !errorCode && (
+            <InlineAlert tone="warning" className="mt-5" role="status">
+              Your session ended. Sign in again to continue.
+            </InlineAlert>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {errorCode && (
+            <InlineAlert tone="danger" className="mt-5" role="alert" title="Sign-in failed">
+              <p>{errorCode === "UNAUTHORIZED" ? "The email or password is incorrect." : describeErrorCode(errorCode)}</p>
+              <p className="mt-1 text-xs">
+                Error code: <code className="font-mono font-semibold">{errorCode}</code>
+              </p>
+            </InlineAlert>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <TextField
-              label="Staff Email"
+              label="Work email"
               type="email"
-              placeholder="e.g. officer1@kambicare.org"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              error={fieldErrors.email}
               required
             />
-
             <TextField
               label="Password"
               type="password"
-              placeholder="••••••••••••"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              error={fieldErrors.password}
               required
             />
-
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full font-semibold"
-              loading={loading}
-            >
-              Sign In to Queue
+            <Button type="submit" className="w-full" loading={submitting}>
+              Sign in
             </Button>
           </form>
 
-          {/* 1-Click Demo Login Shortcuts */}
-          <div className="pt-4 border-t border-slate-100 space-y-2.5">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-              Quick Demo Accounts
-            </span>
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin("officer1@kambicare.org")}
-                className="w-full text-left p-2 rounded border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-xs text-slate-700 transition-colors"
-              >
-                <span className="font-semibold text-navy-950 block">Follow-up Officer (Grace Achieng)</span>
-                <span className="text-slate-500">officer1@kambicare.org</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin("frontdesk@kambicare.org")}
-                className="w-full text-left p-2 rounded border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-xs text-slate-700 transition-colors"
-              >
-                <span className="font-semibold text-navy-950 block">Front Desk (Amina Hassan)</span>
-                <span className="text-slate-500">frontdesk@kambicare.org</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin("coordinator@kambicare.org")}
-                className="w-full text-left p-2 rounded border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-xs text-slate-700 transition-colors"
-              >
-                <span className="font-semibold text-navy-950 block">Outreach Lead (Faith Mutua)</span>
-                <span className="text-slate-500">coordinator@kambicare.org</span>
-              </button>
-            </div>
-          </div>
-        </Card>
-      </div>
+          {import.meta.env.DEV && (
+            <details className="mt-8 rounded-md border border-slate-200 bg-white p-3 text-sm">
+              <summary className="cursor-pointer font-medium text-slate-700">Demo accounts (development only)</summary>
+              <p className="mt-2 text-xs text-slate-500">
+                Fictional staff accounts seeded by the local API with DEMO_DATA=1. Choose one to fill in the sign-in form.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <li key={account.email}>
+                    <button
+                      type="button"
+                      className="w-full rounded px-2 py-1.5 text-left hover:bg-slate-50"
+                      onClick={() => {
+                        setEmail(account.email);
+                        setPassword(DEMO_PASSWORD);
+                        setFieldErrors({});
+                      }}
+                    >
+                      <span className="block font-mono text-xs text-slate-800">{account.email}</span>
+                      <span className="block text-xs text-slate-500">{account.role}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

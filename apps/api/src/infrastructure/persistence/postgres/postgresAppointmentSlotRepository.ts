@@ -112,6 +112,20 @@ export class PostgresAppointmentSlotRepository implements IAppointmentSlotReposi
     }
   }
 
+  public async release(slotId: string): Promise<AppointmentSlot> {
+    const res = await this.pool.query(
+      `UPDATE appointment_slots
+       SET is_booked = FALSE, booked_referral_id = NULL
+       WHERE id = $1
+       RETURNING *`,
+      [slotId]
+    );
+    if (res.rows.length === 0) {
+      throw new NotFoundError(`AppointmentSlot with id ${slotId} not found`);
+    }
+    return this.mapRowToSlot(res.rows[0]);
+  }
+
   public async clear(): Promise<void> {
     await this.pool.query("DELETE FROM appointment_slots");
   }

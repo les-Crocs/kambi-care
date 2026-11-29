@@ -101,6 +101,49 @@ export class Referral {
     this.updatedAt = new Date();
   }
 
+  public markNoShow(): void {
+    if (this.status !== ReferralStatus.BOOKED) {
+      throw new ConflictError("Only booked referrals can be marked as NO_SHOW");
+    }
+    this.status = ReferralStatus.NO_SHOW;
+    this.appointmentId = undefined;
+    this.nextActionDueOn = new Date(); // Re-flag for immediate follow-up outreach
+    this.updatedAt = new Date();
+  }
+
+  public cancelBooking(): void {
+    if (this.status !== ReferralStatus.BOOKED && !this.appointmentId) {
+      throw new ConflictError("Referral has no active appointment booking to cancel");
+    }
+    this.appointmentId = undefined;
+    this.status = ReferralStatus.CONTACT_ATTEMPTED;
+    this.nextActionDueOn = new Date(); // Re-enters follow-up queue
+    this.updatedAt = new Date();
+  }
+
+  public rescheduleBooking(newSlotId: string): void {
+    if (!newSlotId) {
+      throw new ValidationError("New appointment slot ID is required for rescheduling");
+    }
+    if (this.status === ReferralStatus.CLOSED) {
+      throw new ConflictError("Cannot reschedule closed referral");
+    }
+    this.appointmentId = newSlotId;
+    this.status = ReferralStatus.BOOKED;
+    this.nextActionDueOn = undefined;
+    this.updatedAt = new Date();
+  }
+
+  public escalate(reason: string): void {
+    if (!reason || reason.trim().length === 0) {
+      throw new ValidationError("Reason is required to escalate referral");
+    }
+    this.status = ReferralStatus.ESCALATED;
+    this.priority = ReferralPriority.URGENT;
+    this.nextActionDueOn = new Date(); // Demands prompt supervisory intervention
+    this.updatedAt = new Date();
+  }
+
   public close(reason?: string): void {
     this.status = ReferralStatus.CLOSED;
     this.updatedAt = new Date();

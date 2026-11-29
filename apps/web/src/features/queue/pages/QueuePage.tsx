@@ -12,7 +12,10 @@ import { serviceLineLabel } from "../../../lib/format/labels";
 import { useSessionUser } from "../../auth/AuthProvider";
 import { useTodayQueue } from "../../referrals/hooks/useReferrals";
 import { QueueCard } from "../components/QueueCard";
-import { countByView, filterQueue, serviceLinesIn, type QueueFilterState, type QueueView } from "../queueFilters";
+import { countByView, filterQueue, serviceLinesIn, sortCallList, type QueueFilterState, type QueueView } from "../queueFilters";
+
+/** Cards rendered per page. A full demo queue has ~2,000 items, too many to draw at once on a phone. */
+export const QUEUE_PAGE_SIZE = 50;
 
 function headline(count: number): string {
   if (count === 0) return "No referrals require action today";
@@ -23,10 +26,16 @@ function headline(count: number): string {
 export function QueuePage() {
   const user = useSessionUser();
   const { data, isPending, isError, error, refetch, isFetching, dataUpdatedAt } = useTodayQueue();
-  const [filters, setFilters] = useState<QueueFilterState>({ view: "ALL", serviceLine: "", search: "" });
+  const [filters, setFiltersState] = useState<QueueFilterState>({ view: "ALL", serviceLine: "", search: "" });
+  const [limit, setLimit] = useState(QUEUE_PAGE_SIZE);
+  // Any filter change starts again from the first page.
+  const setFilters = (next: QueueFilterState | ((f: QueueFilterState) => QueueFilterState)) => {
+    setFiltersState(next);
+    setLimit(QUEUE_PAGE_SIZE);
+  };
 
   const items = useMemo(() => data?.items ?? [], [data]);
-  const visible = useMemo(() => filterQueue(items, filters, user.userId), [items, filters, user.userId]);
+  const visible = useMemo(() => sortCallList(filterQueue(items, filters, user.userId)), [items, filters, user.userId]);
   const serviceLines = useMemo(() => serviceLinesIn(items), [items]);
 
   const views: FilterChip<QueueView>[] = [
@@ -111,16 +120,24 @@ export function QueuePage() {
             />
           ) : (
             <section aria-label="Referrals needing action">
-              {filtersActive && (
+              {(filtersActive || visible.length > limit) && (
                 <p className="mb-2 text-xs text-slate-500" aria-live="polite">
-                  Showing {visible.length} of {items.length}
+                  Showing {Math.min(limit, visible.length)} of {visible.length}
+                  {filtersActive && ` matching (${items.length} in the queue)`}
                 </p>
               )}
               <ul className="space-y-3">
-                {visible.map((item) => (
+                {visible.slice(0, limit).map((item) => (
                   <QueueCard key={item.referral.id} item={item} currentUserId={user.userId} />
                 ))}
               </ul>
+              {visible.length > limit && (
+                <div className="mt-4 flex justify-center">
+                  <Button variant="secondary" onClick={() => setLimit((l) => l + QUEUE_PAGE_SIZE)}>
+                    Show {Math.min(QUEUE_PAGE_SIZE, visible.length - limit)} more ({visible.length - limit} remaining)
+                  </Button>
+                </div>
+              )}
             </section>
           )}
 

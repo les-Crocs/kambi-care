@@ -40,12 +40,7 @@ Guidelines:
 
         const responseText = await this.callAnthropicApi(prompt, 200);
         if (responseText) {
-          const trimmed = responseText.trim();
-          const draft = params.patientName
-            ? trimmed
-                .replace(/^Habari\b/i, `Habari ${params.patientName}`)
-                .replace(/^Hello\b/i, `Hello ${params.patientName}`)
-            : trimmed;
+          const draft = responseText.trim();
           return {
             draft,
             language: params.language,
@@ -191,8 +186,8 @@ Output valid JSON:
   private generateFallbackDraft(params: DraftMessageParams): string {
     const isSwahili = params.language === "sw";
     const dateStr = params.appointmentDate || (isSwahili ? "tarehe uliyopangiwa" : "your scheduled date");
-    const greetingSw = params.patientName ? `Habari ${params.patientName}` : "Habari";
-    const greetingEn = params.patientName ? `Hello ${params.patientName}` : "Hello";
+    const greetingSw = "Habari";
+    const greetingEn = "Hello";
 
     if (params.templateType === "APPOINTMENT_REMINDER") {
       if (isSwahili) {
