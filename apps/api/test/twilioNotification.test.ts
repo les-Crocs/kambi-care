@@ -401,6 +401,7 @@ describe("TwilioNotificationService & Controlled Notification Templates", () => 
             channel: "SMS",
             outcome: "REACHED_CONFIRMED",
             templateLanguage: "sw",
+            nextActionDueOn: "2026-12-10",
           });
         expect(contactRes.status).toBe(201);
 

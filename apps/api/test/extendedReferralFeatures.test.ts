@@ -298,6 +298,7 @@ describe("Extended Referral Features Suite", () => {
           channel: "call",
           outcome: "REACHED",
           note: "First outreach call confirmed by patient",
+          nextActionDueOn: "2026-12-10",
         });
 
       expect(firstRes.status).toBe(201);
@@ -313,6 +314,7 @@ describe("Extended Referral Features Suite", () => {
           channel: "call",
           outcome: "REACHED",
           note: "First outreach call confirmed by patient",
+          nextActionDueOn: "2026-12-10",
         });
 
       expect(retryRes.status).toBe(201);
