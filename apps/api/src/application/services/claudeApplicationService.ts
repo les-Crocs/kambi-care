@@ -42,8 +42,8 @@ export class ClaudeApplicationService {
         ? "APPOINTMENT_REMINDER"
         : "REFERRAL_FOLLOW_UP");
 
+    // KDPA compliance: NEVER send patient names to Anthropic prompt to protect patient privacy
     const result = await this.claudeService.draftMessage({
-      patientName: `${patient.firstName} ${patient.lastName}`,
       language,
       serviceLine: referral.serviceLine,
       facilityName: bookingDetails?.facilityName || "Kambi Outreach Referral Center",
@@ -84,7 +84,7 @@ export class ClaudeApplicationService {
 
     const result = await this.claudeService.summarizeReferral({
       referralId,
-      patientName: patient ? `${patient.firstName} ${patient.lastName}` : "Unknown Patient",
+      patientName: "The patient",
       serviceLine: referral.serviceLine,
       status: referral.status,
       priority: referral.priority,
