@@ -100,7 +100,7 @@ export function ReferralDetailPage() {
           <BookingPanel referral={referral} booking={booking} user={user} />
           <ContactHistory attempts={contactAttempts} currentUserId={user.userId} />
         </div>
-      )}
+      </div>
     </div>
   );
 }
