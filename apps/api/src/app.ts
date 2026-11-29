@@ -6,6 +6,8 @@ import { IReferralRepository } from "./application/ports/referralRepository.js";
 import { IAppointmentSlotRepository } from "./application/ports/appointmentSlotRepository.js";
 import { IUserRepository } from "./application/ports/userRepository.js";
 import { IAuditLogRepository } from "./application/ports/auditLogRepository.js";
+import { ICommunicationRepository } from "./application/ports/communicationRepository.js";
+import { ILabOrderRepository } from "./application/ports/labOrderRepository.js";
 import { loadDemoData } from "./seed/loadDemoData.js";
 import { ITokenService, IPasswordService } from "./application/ports/authService.js";
 import { INotificationService } from "./application/ports/notificationService.js";
@@ -17,6 +19,8 @@ import { InMemoryReferralRepository } from "./infrastructure/persistence/in-memo
 import { InMemoryAppointmentSlotRepository } from "./infrastructure/persistence/in-memory/inMemoryAppointmentSlotRepository.js";
 import { InMemoryUserRepository } from "./infrastructure/persistence/in-memory/inMemoryUserRepository.js";
 import { InMemoryAuditLogRepository } from "./infrastructure/persistence/in-memory/inMemoryAuditLogRepository.js";
+import { InMemoryCommunicationRepository } from "./infrastructure/persistence/in-memory/inMemoryCommunicationRepository.js";
+import { InMemoryLabOrderRepository } from "./infrastructure/persistence/in-memory/inMemoryLabOrderRepository.js";
 
 import { PostgresPatientRepository } from "./infrastructure/persistence/postgres/postgresPatientRepository.js";
 import { PostgresCampRepository } from "./infrastructure/persistence/postgres/postgresCampRepository.js";
@@ -25,6 +29,8 @@ import { PostgresReferralRepository } from "./infrastructure/persistence/postgre
 import { PostgresAppointmentSlotRepository } from "./infrastructure/persistence/postgres/postgresAppointmentSlotRepository.js";
 import { PostgresUserRepository } from "./infrastructure/persistence/postgres/postgresUserRepository.js";
 import { PostgresAuditLogRepository } from "./infrastructure/persistence/postgres/postgresAuditLogRepository.js";
+import { PostgresCommunicationRepository } from "./infrastructure/persistence/postgres/postgresCommunicationRepository.js";
+import { PostgresLabOrderRepository } from "./infrastructure/persistence/postgres/postgresLabOrderRepository.js";
 import { DbConnection } from "./infrastructure/persistence/postgres/dbConnection.js";
 import { MigrationRunner } from "./infrastructure/persistence/postgres/migrationRunner.js";
 
@@ -38,6 +44,7 @@ import { PatientApplicationService } from "./application/services/patientApplica
 import { CampApplicationService } from "./application/services/campApplicationService.js";
 import { SlotApplicationService } from "./application/services/slotApplicationService.js";
 import { ClaudeApplicationService } from "./application/services/claudeApplicationService.js";
+import { LabApplicationService } from "./application/services/labApplicationService.js";
 import { IClaudeService } from "./application/ports/claudeService.js";
 import { AnthropicClaudeService } from "./infrastructure/claude/anthropicClaudeService.js";
 
@@ -48,8 +55,10 @@ import { createCampRouter } from "./interfaces/http/routes/campRoutes.js";
 import { createSlotRouter } from "./interfaces/http/routes/slotRoutes.js";
 import { createAuditRouter } from "./interfaces/http/routes/auditRoutes.js";
 import { createClaudeRouter } from "./interfaces/http/routes/claudeRoutes.js";
+import { createLabRouter } from "./interfaces/http/routes/labRoutes.js";
 import { errorHandler } from "./interfaces/http/middlewares/errorHandler.js";
 import { requestLogger } from "./interfaces/http/middlewares/requestLogger.js";
+import { idempotencyMiddleware } from "./interfaces/http/middlewares/idempotencyMiddleware.js";
 
 export interface AppDependencies {
   storageMode?: "in-memory" | "postgres";
@@ -60,6 +69,8 @@ export interface AppDependencies {
   slotRepo?: IAppointmentSlotRepository;
   userRepo?: IUserRepository;
   auditRepo?: IAuditLogRepository;
+  communicationRepo?: ICommunicationRepository;
+  labRepo?: ILabOrderRepository;
   tokenService?: ITokenService;
   passwordService?: IPasswordService;
   notificationService?: INotificationService;
@@ -75,6 +86,7 @@ export interface AppInstance {
     camp: CampApplicationService;
     slot: SlotApplicationService;
     claude: ClaudeApplicationService;
+    lab: LabApplicationService;
   };
   repositories: {
     patient: IPatientRepository;
@@ -84,6 +96,8 @@ export interface AppInstance {
     slot: IAppointmentSlotRepository;
     user: IUserRepository;
     audit: IAuditLogRepository;
+    communication: ICommunicationRepository;
+    lab: ILabOrderRepository;
   };
   init: () => Promise<void>;
 }
@@ -131,6 +145,16 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
       (isPostgres
         ? new PostgresAuditLogRepository(pool!)
         : new InMemoryAuditLogRepository()),
+    communication:
+      deps.communicationRepo ||
+      (isPostgres
+        ? new PostgresCommunicationRepository(pool!)
+        : new InMemoryCommunicationRepository()),
+    lab:
+      deps.labRepo ||
+      (isPostgres
+        ? new PostgresLabOrderRepository(pool!)
+        : new InMemoryLabOrderRepository()),
   };
 
   const tokenService = deps.tokenService || new JwtTokenService();
@@ -150,7 +174,8 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     repositories.patient,
     repositories.slot,
     repositories.audit,
-    notificationService
+    notificationService,
+    repositories.communication
   );
   const patientService = new PatientApplicationService(
     repositories.patient,
@@ -169,9 +194,16 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
     repositories.slot,
     repositories.user
   );
+  const labService = new LabApplicationService(
+    repositories.lab,
+    repositories.referral,
+    repositories.patient,
+    repositories.audit
+  );
 
   const app = express();
   app.use(express.json());
+  app.use(idempotencyMiddleware);
   app.use(requestLogger);
 
   // Health endpoint
@@ -187,6 +219,7 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
   app.use("/", createSlotRouter(slotService, tokenService));
   app.use("/", createAuditRouter(repositories.audit, tokenService));
   app.use("/", createClaudeRouter(claudeAppService, tokenService));
+  app.use("/", createLabRouter(labService, tokenService));
 
   // Error handling middleware
   app.use(errorHandler);
@@ -220,6 +253,7 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
       camp: campService,
       slot: slotService,
       claude: claudeAppService,
+      lab: labService,
     },
     repositories,
     init,
