@@ -50,3 +50,46 @@ export function bookSlot(id: string, slotId: string): Promise<{ referral: Referr
 export function updateReferralStatus(id: string, status: ReferralStatus, reason?: string): Promise<Referral> {
   return apiClient.patch<Referral>(`${referralPath(id)}/status`, { status, reason });
 }
+
+/** POST /referrals/:id/booking/cancel */
+export function cancelBooking(id: string, reason?: string): Promise<Referral> {
+  return apiClient.post<Referral>(`${referralPath(id)}/booking/cancel`, { reason });
+}
+
+/** POST /referrals/:id/booking/reschedule */
+export function rescheduleBooking(
+  id: string,
+  newSlotId: string,
+  reason?: string
+): Promise<{ referral: Referral; slot: AppointmentSlot }> {
+  return apiClient.post<{ referral: Referral; slot: AppointmentSlot }>(
+    `${referralPath(id)}/booking/reschedule`,
+    { newSlotId, reason }
+  );
+}
+
+/** POST /referrals/:id/no-show */
+export function recordNoShow(id: string, reason?: string): Promise<Referral> {
+  return apiClient.post<Referral>(`${referralPath(id)}/no-show`, { reason });
+}
+
+/** POST /referrals/:id/escalate */
+export function escalateReferral(id: string, reason: string): Promise<Referral> {
+  return apiClient.post<Referral>(`${referralPath(id)}/escalate`, { reason });
+}
+
+/** GET /metrics/follow-up */
+export function fetchFollowUpMetrics(signal?: AbortSignal): Promise<{
+  totalReferrals: number;
+  contactRate: number;
+  bookingRate: number;
+  attendanceRate: number;
+  overdueCount: number;
+  unownedCount: number;
+  attendedCount: number;
+  bookedCount: number;
+  escalatedCount: number;
+  serviceLineBreakdown: Record<string, number>;
+}> {
+  return apiClient.get("/metrics/follow-up", { signal });
+}
