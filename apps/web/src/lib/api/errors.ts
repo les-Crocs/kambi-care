@@ -52,12 +52,20 @@ export function extractErrorCode(body: unknown): string | null {
 
 /**
  * Plain-language hints for staff, chosen by the frontend from the code.
- * API codes aren't documented yet, so they fall back to the generic hint.
+ * Backend codes come from apps/api/src/domain/errors.ts and the repositories.
  */
 const ERROR_HINTS: Record<string, string> = {
   [ClientErrorCode.NETWORK_ERROR]: "Could not reach the server. Check the network connection and try again.",
   [ClientErrorCode.REQUEST_TIMEOUT]: "The server took too long to respond. Try again.",
   [ClientErrorCode.INVALID_RESPONSE]: "The server sent a response the app could not read.",
+  UNAUTHORIZED: "Your session has ended or the sign-in details were not accepted. Sign in again.",
+  FORBIDDEN: "Your role does not allow this action.",
+  NOT_CURRENT_OWNER: "This referral is assigned to another officer. Ask a supervisor to reassign it.",
+  NOT_FOUND: "This record could not be found. It may have been removed.",
+  CONFLICT: "This action conflicts with the referral's current state. Refresh and try again.",
+  SLOT_UNAVAILABLE: "That slot has just been booked by someone else. Choose another slot.",
+  INVALID_REQUEST: "Some of the information was not accepted. Check the form and try again.",
+  INTERNAL_SERVER_ERROR: "The server hit an unexpected problem. Try again shortly.",
 };
 
 const GENERIC_HINT = "Something went wrong. Try again, or report this code to the support team.";
