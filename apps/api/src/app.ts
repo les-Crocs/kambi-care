@@ -196,7 +196,13 @@ export function createAppInstance(deps: AppDependencies = {}): AppInstance {
       const runner = new MigrationRunner(pool);
       await runner.runMigrations();
     }
-    await authService.seedDefaultUsers();
+    const shouldSeedUsers =
+      process.env.DEMO_DATA === "1" ||
+      process.env.NODE_ENV === "test" ||
+      Boolean(process.env.SEED_DEFAULT_PASSWORD || process.env.DEMO_USER_PASSWORD);
+    if (shouldSeedUsers) {
+      await authService.seedDefaultUsers();
+    }
     await slotService.seedSampleSlots();
     // Fictional demo data, for in-memory or PostgreSQL storage. Enable with DEMO_DATA=1.
     if (process.env.DEMO_DATA === "1") {

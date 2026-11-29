@@ -14,6 +14,11 @@ import {
   type ContactAttemptRecord,
   type RecordContactAttemptPayload,
 } from "../services/referralService";
+import {
+  fetchAvailableSlots,
+  bookReferralSlot,
+  type AvailableSlot,
+} from "../services/slotService";
 import { draftClaudeMessage } from "../../claude/services/claudeService";
 
 const UNREACHED_OUTCOMES = new Set([
@@ -42,16 +47,33 @@ export function ReferralDetailPage() {
   const [nextActionDueOn, setNextActionDueOn] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Booking state
+  const [selectedSlotId, setSelectedSlotId] = useState("");
+  const [bookingError, setBookingError] = useState<string | null>(null);
+
   // Claude assistant state
   const [claudeLang, setClaudeLang] = useState<"EN" | "SW">("SW");
   const [claudeDraft, setClaudeDraft] = useState<string | null>(null);
   const [isDrafting, setIsDrafting] = useState(false);
   const [claudeError, setClaudeError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["referrals", referralId],
     queryFn: ({ signal }) => fetchReferralDetails(referralId ?? "", signal),
     enabled: Boolean(referralId),
+  });
+
+  const serviceLine = data?.referral?.serviceLine;
+
+  const {
+    data: slots,
+    isLoading: slotsLoading,
+    error: slotsError,
+  } = useQuery({
+    queryKey: ["slots", serviceLine],
+    queryFn: ({ signal }) => fetchAvailableSlots(serviceLine, signal),
+    enabled: Boolean(serviceLine) && !data?.booking,
   });
 
   const attemptMutation = useMutation({
@@ -66,6 +88,20 @@ export function ReferralDetailPage() {
     },
     onError: (err: unknown) => {
       setFormError(err instanceof Error ? err.message : "Failed to record contact attempt");
+    },
+  });
+
+  const bookingMutation = useMutation({
+    mutationFn: (slotId: string) => bookReferralSlot(referralId ?? "", slotId),
+    onSuccess: () => {
+      setSelectedSlotId("");
+      setBookingError(null);
+      queryClient.invalidateQueries({ queryKey: ["referrals", referralId] });
+      queryClient.invalidateQueries({ queryKey: ["slots"] });
+      queryClient.invalidateQueries({ queryKey: ["queue", "today"] });
+    },
+    onError: (err: unknown) => {
+      setBookingError(err instanceof Error ? err.message : "Failed to book appointment slot");
     },
   });
 
@@ -97,7 +133,7 @@ export function ReferralDetailPage() {
       });
       setClaudeDraft(res.draft);
     } catch {
-      setClaudeError("Unable to draft AI message. Please check server connectivity.");
+      setClaudeError("Unable to draft message. Please check server connectivity.");
     } finally {
       setIsDrafting(false);
     }
@@ -299,12 +335,96 @@ export function ReferralDetailPage() {
             </Card>
           </div>
 
-          {/* Right Column: Claude Assistant & Quick Tools */}
+          {/* Right Column: Slot Booking & Claude Assistant */}
           <div className="space-y-6">
+            {/* Clinic Slot Booking */}
+            <Card className="p-5 space-y-4 border-slate-200">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold text-navy-950">Clinic Booking</h2>
+                {booking && <Badge tone="success">Booked</Badge>}
+              </div>
+
+              {booking ? (
+                <div className="space-y-2 bg-teal-50 border border-teal-200 rounded-md p-3 text-sm text-teal-950">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-teal-800 block">
+                    Confirmed Appointment
+                  </span>
+                  <div className="font-semibold text-navy-950">{booking.facilityName}</div>
+                  <div className="text-xs text-slate-600">
+                    {new Date(booking.startTime).toLocaleDateString(undefined, {
+                      weekday: "short",
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}{" "}
+                    at{" "}
+                    {new Date(booking.startTime).toLocaleTimeString(undefined, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+                  <div className="text-[11px] text-teal-700 font-mono">Slot ID: {booking.id}</div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-slate-600">
+                    Select an available clinic slot to confirm appointment for {referral.serviceLine}.
+                  </p>
+
+                  {slotsLoading && <p className="text-xs text-slate-500">Loading available slots…</p>}
+                  {slotsError && (
+                    <p className="text-xs text-red-600 bg-red-50 p-2 rounded">
+                      Unable to load slots. Please retry.
+                    </p>
+                  )}
+
+                  {slots && slots.length === 0 && (
+                    <p className="text-xs text-slate-500 italic">No available slots found for this service line.</p>
+                  )}
+
+                  {slots && slots.length > 0 && (
+                    <div className="space-y-3">
+                      <SelectField
+                        label="Available Clinic Slot"
+                        value={selectedSlotId}
+                        onChange={(e) => setSelectedSlotId(e.target.value)}
+                      >
+                        <option value="">-- Choose an appointment slot --</option>
+                        {slots.map((s: AvailableSlot) => (
+                          <option key={s.id} value={s.id}>
+                            {s.facilityName} — {new Date(s.startTime).toLocaleDateString(undefined, { month: "short", day: "numeric" })} at {new Date(s.startTime).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+                          </option>
+                        ))}
+                      </SelectField>
+
+                      {bookingError && (
+                        <p className="text-xs text-red-600 bg-red-50 p-2 rounded">{bookingError}</p>
+                      )}
+
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="w-full font-semibold"
+                        disabled={!selectedSlotId}
+                        loading={bookingMutation.isPending}
+                        onClick={() => {
+                          if (selectedSlotId) {
+                            bookingMutation.mutate(selectedSlotId);
+                          }
+                        }}
+                      >
+                        Confirm Booking
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </Card>
+
             <Card className="p-5 space-y-4 border-teal-200 bg-teal-50/20">
               <div className="flex items-center gap-2">
                 <span className="flex size-7 items-center justify-center rounded-full bg-teal-700 text-white text-xs font-bold">
-                  AI
+                  SMS
                 </span>
                 <h2 className="text-base font-semibold text-navy-950">Claude Assistant</h2>
               </div>
@@ -345,13 +465,14 @@ export function ReferralDetailPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-xs w-full"
+                      className="text-xs w-full text-teal-700 font-medium"
                       onClick={() => {
                         navigator.clipboard?.writeText(claudeDraft);
-                        alert("SMS draft copied to clipboard!");
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
                       }}
                     >
-                      Copy to Clipboard
+                      {copied ? "Copied to Clipboard!" : "Copy to Clipboard"}
                     </Button>
                   </div>
                 )}

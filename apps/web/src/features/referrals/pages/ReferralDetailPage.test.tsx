@@ -77,4 +77,46 @@ describe("ReferralDetailPage", () => {
       screen.getByText("A next action due date is required when the patient was not reached.")
     ).toBeInTheDocument();
   });
+
+  it("renders available clinic slots and confirms booking", async () => {
+    const mockSlots = [
+      {
+        id: "slot-01",
+        facilityId: "fac-01",
+        facilityName: "Coast General Hospital",
+        serviceLine: "OPHTHALMOLOGY",
+        startTime: "2026-12-01T09:00:00.000Z",
+        endTime: "2026-12-01T10:00:00.000Z",
+        isBooked: false,
+      },
+    ];
+
+    let bookingCalledWith: any = null;
+
+    stubFetch((url, init) => {
+      if (url.includes("/health")) return jsonResponse({ status: "ok" });
+      if (url.includes("/slots")) return jsonResponse(mockSlots);
+      if (url.includes("/referrals/ref-test-01/booking") && init?.method === "POST") {
+        bookingCalledWith = JSON.parse(init.body as string);
+        return jsonResponse({
+          referral: { ...mockReferralDetail.referral, status: "BOOKED" },
+          slot: mockSlots[0],
+        });
+      }
+      if (url.includes("/referrals/ref-test-01")) return jsonResponse(mockReferralDetail);
+      return jsonResponse({});
+    });
+
+    renderApp("/referrals/ref-test-01");
+    await screen.findByText("Fatuma Ali");
+
+    expect(await screen.findByText(/Available Clinic Slot/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText(/Available Clinic Slot/), "slot-01");
+
+    const bookButton = screen.getByRole("button", { name: /Confirm Booking/i });
+    expect(bookButton).not.toBeDisabled();
+    await userEvent.click(bookButton);
+
+    expect(bookingCalledWith).toEqual({ slotId: "slot-01" });
+  });
 });
