@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { EmptyState } from "../../../components/feedback/EmptyState";
-import { ErrorState } from "../../../components/feedback/ErrorState";
-import { LoadingState } from "../../../components/feedback/LoadingState";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { Card } from "../../../components/ui/Card";
+import { Badge, type BadgeTone } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
 import { TextField, SelectField, TextareaField } from "../../../components/ui/Field";
 import { LoadingState } from "../../../components/feedback/LoadingState";
@@ -35,11 +36,6 @@ function getOutcomeTone(outcome: string): BadgeTone {
   return "warning";
 }
 
-/**
- * One referral: overview → record contact → book → history, with progress,
- * SMS draft and audit alongside. The page title is generic on purpose: the
- * patient's name stays out of the document title and browser history.
- */
 export function ReferralDetailPage() {
   const { referralId } = useParams<{ referralId: string }>();
   const queryClient = useQueryClient();
@@ -147,19 +143,32 @@ export function ReferralDetailPage() {
   const isUnreached = UNREACHED_OUTCOMES.has(outcome);
 
   return (
-    <>
-      <BackLink />
-      <PageHeader
-        title="Referral details"
-        description={`${serviceLineLabel(referral.serviceLine)} referral · Ref ${shortId(referral.id)}`}
-        actions={
-          <Button variant="ghost" size="sm" onClick={() => refetch()} loading={isFetching}>
-            Refresh
-          </Button>
-        }
-      />
-      <div className="-mt-3 mb-5">
-        <ReferralBadges referral={referral} />
+    <div className="space-y-6">
+      <div>
+        <Link
+          to="/"
+          className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-900"
+        >
+          <span aria-hidden="true">←</span> Back to queue
+        </Link>
+        <PageHeader
+          title="Referral"
+          description={
+            referral
+              ? `ID: ${referral.id.slice(0, 12)} • Referred for ${referral.serviceLine} follow-up.`
+              : "Referral clinical follow-up details and contact history."
+          }
+          actions={
+            referral ? (
+              <div className="flex items-center gap-2">
+                <Badge tone={referral.priority === "EMERGENCY" ? "danger" : "info"}>
+                  {referral.priority}
+                </Badge>
+                <Badge tone="neutral">{referral.status}</Badge>
+              </div>
+            ) : undefined
+          }
+        />
       </div>
 
       {isLoading && <LoadingState label="Loading referral details…" />}
@@ -471,12 +480,7 @@ export function ReferralDetailPage() {
             </Card>
           </div>
         </div>
-        <div className="space-y-5">
-          <StatusActions referral={referral} user={user} />
-          {patient && <MessageDraftPanel referralId={referral.id} defaultLanguage={patient.preferredLanguage} />}
-          <AuditTrail referralId={referral.id} user={user} />
-        </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
