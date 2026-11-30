@@ -1,6 +1,9 @@
 import type { RouteObject } from "react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { LoginPage } from "../features/auth/pages/LoginPage";
+import { RequireAuth } from "../features/auth/RequireAuth";
+import { OverviewPage } from "../features/dashboard/pages/OverviewPage";
+import { PatientDetailPage } from "../features/patients/pages/PatientDetailPage";
 import { PatientsPage } from "../features/patients/pages/PatientsPage";
 import { QueuePage } from "../features/queue/pages/QueuePage";
 import { ReferralDetailPage } from "../features/referrals/pages/ReferralDetailPage";
@@ -13,7 +16,7 @@ import { RouteErrorPage } from "../pages/RouteErrorPage";
  * URLs carry only opaque record IDs, never names, phone numbers or search terms.
  */
 export const routes: RouteObject[] = [
-  { path: "login", element: <LoginPage /> },
+  { path: "/login", element: <LoginPage />, errorElement: <RouteErrorPage /> },
   {
     element: (
       <RequireAuth>

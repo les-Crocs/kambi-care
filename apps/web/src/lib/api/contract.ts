@@ -156,6 +156,12 @@ export interface RecordContactAttemptRequest {
   outcome: ContactOutcome;
   note?: string;
   nextActionDueOn?: string;
+  /**
+   * Language used for the SMS or call (A-26, A-28). Implemented by the backend
+   * (RecordContactAttemptInput), which defaults to "en" when omitted. Not yet
+   * listed in docs/api/endpoints.md.
+   */
+  templateLanguage?: PreferredLanguage;
 }
 
 export interface AppointmentSlot {
@@ -175,6 +181,7 @@ export interface QueueItem {
   referral: Referral;
   patient: Patient | null;
   isOverdue: boolean;
+  owner: { id: string; name: string } | null;
 }
 
 export interface TodayQueueResponse {

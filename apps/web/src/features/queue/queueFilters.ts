@@ -42,3 +42,19 @@ export function filterQueue(items: QueueItem[], filters: QueueFilterState, userI
       .some((field) => String(field).toLowerCase().includes(term));
   });
 }
+
+/**
+ * The call list order: overdue first, then the earliest next-action date,
+ * then emergency before urgent before routine. Returns a new array.
+ */
+const PRIORITY_RANK: Record<string, number> = { EMERGENCY: 0, URGENT: 1, ROUTINE: 2 };
+
+export function sortCallList(items: QueueItem[]): QueueItem[] {
+  return [...items].sort((a, b) => {
+    if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+    const dueA = a.referral.nextActionDueOn ?? "9999";
+    const dueB = b.referral.nextActionDueOn ?? "9999";
+    if (dueA !== dueB) return dueA < dueB ? -1 : 1;
+    return (PRIORITY_RANK[a.referral.priority] ?? 3) - (PRIORITY_RANK[b.referral.priority] ?? 3);
+  });
+}

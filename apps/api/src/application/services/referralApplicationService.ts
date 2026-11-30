@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import type { IUserRepository } from "../ports/userRepository.js";
+import { chooseLeastLoadedOfficer, firstActionDueOn } from "./officerAssignment.js";
 import {
   IReferralRepository,
   ReferralFilter,
@@ -41,7 +43,8 @@ export class ReferralApplicationService {
     private patientRepo: IPatientRepository,
     private slotRepo: IAppointmentSlotRepository,
     private auditRepo: IAuditLogRepository,
-    private notificationService?: INotificationService
+    private notificationService?: INotificationService,
+    private userRepo?: IUserRepository
   ) {}
 
   public async createReferral(params: {
@@ -61,6 +64,19 @@ export class ReferralApplicationService {
       throw new NotFoundError(`Patient with id ${params.patientId} not found`);
     }
 
+    const now = new Date();
+    const priority = params.priority || ReferralPriority.ROUTINE;
+
+    // Auto-assign: unowned camp referrals go to the least-loaded active follow-up officer.
+    let assignedOfficerId = params.assignedOfficerId;
+    if (!assignedOfficerId && this.userRepo) {
+      const officers = (await this.userRepo.list())
+        .filter((u) => u.role === Role.FOLLOW_UP_OFFICER && u.isActive)
+        .map((u) => u.id);
+      const open = await this.referralRepo.list();
+      assignedOfficerId = chooseLeastLoadedOfficer(officers, open);
+    }
+
     const referral = new Referral({
       id: params.id || crypto.randomUUID(),
       patientId: params.patientId,
@@ -68,11 +84,12 @@ export class ReferralApplicationService {
       campVisitId: params.campVisitId,
       serviceLine: params.serviceLine,
       reason: params.reason,
-      priority: params.priority || ReferralPriority.ROUTINE,
+      priority,
       status: ReferralStatus.NEW,
-      assignedOfficerId: params.assignedOfficerId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      assignedOfficerId,
+      nextActionDueOn: firstActionDueOn(priority, now),
+      createdAt: now,
+      updatedAt: now,
     });
 
     const created = await this.referralRepo.create(referral);
@@ -88,6 +105,7 @@ export class ReferralApplicationService {
         patientId: created.patientId,
         serviceLine: created.serviceLine,
         priority: created.priority,
+        assignedOfficerId: created.assignedOfficerId ?? null,
       },
       timestamp: new Date(),
     });
@@ -131,16 +149,21 @@ export class ReferralApplicationService {
       referral: Referral;
       patient: Patient | null;
       isOverdue: boolean;
+      owner: { id: string; name: string } | null;
     }>;
   }> {
     const rawItems = await this.referralRepo.getTodayQueue(targetDate);
+    const users = this.userRepo ? await this.userRepo.list() : [];
+    const ownerNames = new Map(users.map((u) => [u.id, u.name]));
     const items = await Promise.all(
       rawItems.map(async (r) => {
         const patient = await this.patientRepo.findById(r.patientId);
+        const ownerId = r.assignedOfficerId;
         return {
           referral: r,
           patient,
           isOverdue: r.isOverdue(targetDate),
+          owner: ownerId ? { id: ownerId, name: ownerNames.get(ownerId) ?? ownerId } : null,
         };
       })
     );
@@ -166,6 +189,14 @@ export class ReferralApplicationService {
 
     if (!input.channel || !input.outcome) {
       throw new ValidationError("Channel and outcome are required");
+    }
+
+    // Next-step rule: every referral that is still open must have a next call date.
+    if (input.outcome !== ContactOutcome.DECLINED && !input.nextActionDueOn) {
+      throw new ValidationError(
+        "A next call date is required unless the patient declined",
+        "NEXT_ACTION_REQUIRED"
+      );
     }
 
     const nextActionDate = input.nextActionDueOn

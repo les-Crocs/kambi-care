@@ -118,6 +118,7 @@ describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
         channel: "call",
         outcome: "REACHED",
         note: "Patient agreed to clinic visit next week",
+        nextActionDueOn: "2026-12-05",
       });
     expect(attemptRes.status).toBe(201);
     expect(attemptRes.body.referral.status).toBe("CONTACT_ATTEMPTED");
