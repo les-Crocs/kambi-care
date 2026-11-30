@@ -2,6 +2,7 @@ import pg from "pg";
 import { IPatientRepository } from "../../../application/ports/patientRepository.js";
 import { Patient } from "../../../domain/patient.js";
 import { ConflictError } from "../../../domain/errors.js";
+import { PreferredLanguage } from "../../../domain/types.js";
 
 export class PostgresPatientRepository implements IPatientRepository {
   private pool: pg.Pool;
@@ -84,20 +85,20 @@ export class PostgresPatientRepository implements IPatientRepository {
     await this.pool.query("DELETE FROM patients");
   }
 
-  private mapRowToPatient(row: any): Patient {
+  private mapRowToPatient(row: Record<string, unknown>): Patient {
     return {
-      id: row.id,
-      patientNumber: row.patient_number,
-      firstName: row.first_name,
-      lastName: row.last_name,
-      phoneNumber: row.phone_number,
-      alternativePhone: row.alternative_phone || undefined,
-      gender: row.gender || undefined,
-      age: row.age != null ? Number(row.age) : undefined,
-      dateOfBirth: row.date_of_birth || undefined,
-      preferredLanguage: row.preferred_language,
+      id: row.id as string,
+      patientNumber: row.patient_number as string,
+      firstName: row.first_name as string,
+      lastName: row.last_name as string,
+      phoneNumber: row.phone_number as string,
+      alternativePhone: (row.alternative_phone as string) || undefined,
+      gender: (row.gender as Patient["gender"]) || undefined,
+      age: row.age != null ? Number(row.age as number) : undefined,
+      dateOfBirth: (row.date_of_birth as string) || undefined,
+      preferredLanguage: row.preferred_language as PreferredLanguage,
       consentToContact: Boolean(row.consent_to_contact),
-      createdAt: new Date(row.created_at),
+      createdAt: new Date(row.created_at as string),
     };
   }
 }

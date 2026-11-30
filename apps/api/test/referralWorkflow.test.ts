@@ -1,16 +1,16 @@
 import request from "supertest";
+import { Express } from "express";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
 describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
-  let app: any;
+  let app: Express;
   let tokenCoordinator: string;
   let tokenClinician: string;
   let tokenOfficer1: string;
   let tokenOfficer2: string;
   let tokenSupervisor: string;
   let officer1UserId: string;
-  let officer2UserId: string;
 
   beforeAll(async () => {
     const instance = createAppInstance({ storageMode: "in-memory" });
@@ -36,7 +36,6 @@ describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
 
     const o2 = await login("officer2@kambicare.org");
     tokenOfficer2 = o2.token;
-    officer2UserId = o2.user.id;
 
     const s = await login("supervisor@kambicare.org");
     tokenSupervisor = s.token;
@@ -94,7 +93,7 @@ describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
     expect(queueRes.status).toBe(200);
     expect(queueRes.body.count).toBeGreaterThan(0);
     const queueItem = queueRes.body.items.find(
-      (item: any) => item.referral.id === referralId
+      (item: { referral: { id: string } }) => item.referral.id === referralId
     );
     expect(queueItem).toBeDefined();
     expect(queueItem.referral.assignedOfficerId).toBe(officer1UserId);
@@ -157,7 +156,7 @@ describe("Track 2 Outreach Follow-Up Workflow & Ownership", () => {
       .set("Authorization", `Bearer ${tokenSupervisor}`);
     expect(auditRes.status).toBe(200);
     expect(auditRes.body.length).toBeGreaterThanOrEqual(3); // CREATE_REFERRAL, RECORD_CONTACT_ATTEMPT, BOOK_SLOT
-    const actions = auditRes.body.map((a: any) => a.action);
+    const actions = auditRes.body.map((a: { action: string }) => a.action);
     expect(actions).toContain("CREATE_REFERRAL");
     expect(actions).toContain("RECORD_CONTACT_ATTEMPT");
     expect(actions).toContain("BOOK_SLOT");

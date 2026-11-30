@@ -65,8 +65,9 @@ export class JwtTokenService implements ITokenService {
     try {
       const decodedPayload = JSON.parse(this.base64UrlDecode(encodedPayload));
       const now = Math.floor(Date.now() / 1000);
-      if (decodedPayload.exp && decodedPayload.exp < now) {
-        throw new UnauthorizedError("Token has expired");
+      const exp = Number(decodedPayload.exp);
+      if (!Number.isFinite(exp) || exp < now) {
+        throw new UnauthorizedError("Token has expired or is invalid");
       }
       return {
         userId: decodedPayload.userId,

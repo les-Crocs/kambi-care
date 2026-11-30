@@ -1,5 +1,4 @@
 import { ReferralPriority, ReferralStatus, ServiceLine } from "./types.js";
-import { ContactAttempt } from "./contactAttempt.js";
 import { ConflictError, ValidationError } from "./errors.js";
 
 export interface ReferralProps {
@@ -101,7 +100,10 @@ export class Referral {
     this.updatedAt = new Date();
   }
 
-  public close(reason?: string): void {
+  public close(reason: string): void {
+    if (!reason || !reason.trim()) {
+      throw new ValidationError("A reason is required to close a referral");
+    }
     this.status = ReferralStatus.CLOSED;
     this.updatedAt = new Date();
   }

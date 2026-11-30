@@ -4,6 +4,7 @@ import { IPatientRepository } from "../ports/patientRepository.js";
 import { IAppointmentSlotRepository } from "../ports/appointmentSlotRepository.js";
 import { IUserRepository } from "../ports/userRepository.js";
 import { NotFoundError } from "../../domain/errors.js";
+import { AppointmentSlot } from "../../domain/appointmentSlot.js";
 import { ReferralStatus } from "../../domain/types.js";
 
 export class ClaudeApplicationService {
@@ -30,7 +31,7 @@ export class ClaudeApplicationService {
       throw new NotFoundError(`Patient with id ${referral.patientId} not found`);
     }
 
-    let bookingDetails: any = null;
+    let bookingDetails: AppointmentSlot | null = null;
     if (referral.appointmentId) {
       bookingDetails = await this.slotRepo.findById(referral.appointmentId);
     }
@@ -71,7 +72,7 @@ export class ClaudeApplicationService {
     const patient = await this.patientRepo.findById(referral.patientId);
     const attempts = await this.referralRepo.getContactAttempts(referralId);
 
-    let booking: any = null;
+    let booking: AppointmentSlot | null = null;
     if (referral.appointmentId) {
       booking = await this.slotRepo.findById(referral.appointmentId);
     }

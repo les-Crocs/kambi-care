@@ -1,6 +1,6 @@
 import pg from "pg";
 import { ICampRepository } from "../../../application/ports/campRepository.js";
-import { Camp, CampVisit } from "../../../domain/camp.js";
+import { Camp, CampStatus, CampVisit } from "../../../domain/camp.js";
 import { ConflictError } from "../../../domain/errors.js";
 
 export class PostgresCampRepository implements ICampRepository {
@@ -92,30 +92,30 @@ export class PostgresCampRepository implements ICampRepository {
     await this.pool.query("DELETE FROM camps");
   }
 
-  private mapRowToCamp(row: any): Camp {
+  private mapRowToCamp(row: Record<string, unknown>): Camp {
     const serviceLines =
       typeof row.service_lines === "string"
-        ? JSON.parse(row.service_lines)
+        ? JSON.parse(row.service_lines as string)
         : row.service_lines;
     return {
-      id: row.id,
-      name: row.name,
-      location: row.location,
+      id: row.id as string,
+      name: row.name as string,
+      location: row.location as string,
       serviceLines: Array.isArray(serviceLines) ? serviceLines : [],
-      startDate: new Date(row.start_date),
-      endDate: new Date(row.end_date),
-      status: row.status,
-      createdAt: new Date(row.created_at),
+      startDate: new Date(row.start_date as string),
+      endDate: new Date(row.end_date as string),
+      status: row.status as CampStatus,
+      createdAt: new Date(row.created_at as string),
     };
   }
 
-  private mapRowToVisit(row: any): CampVisit {
+  private mapRowToVisit(row: Record<string, unknown>): CampVisit {
     return {
-      id: row.id,
-      campId: row.camp_id,
-      patientId: row.patient_id,
-      attendedAt: new Date(row.attended_at),
-      notes: row.notes || undefined,
+      id: row.id as string,
+      campId: row.camp_id as string,
+      patientId: row.patient_id as string,
+      attendedAt: new Date(row.attended_at as string),
+      notes: (row.notes as string) || undefined,
     };
   }
 }

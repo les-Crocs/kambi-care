@@ -1,9 +1,10 @@
 import request from "supertest";
+import { Express } from "express";
 import { describe, expect, it, beforeAll } from "vitest";
 import { createAppInstance } from "../src/app.js";
 
 describe("Claude Operations Assistant", () => {
-  let app: any;
+  let app: Express;
   let tokenCoordinator: string;
   let tokenOfficer: string;
   let tokenClinician: string;

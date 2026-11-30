@@ -15,7 +15,7 @@ import {
   ReferralStatus,
   Role,
 } from "../../../src/domain/types.js";
-import { ConflictError, NotFoundError } from "../../../src/domain/errors.js";
+import { ConflictError } from "../../../src/domain/errors.js";
 
 export interface Repositories {
   patient: IPatientRepository;

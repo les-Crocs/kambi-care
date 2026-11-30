@@ -66,21 +66,21 @@ export class PostgresScreeningRepository implements IScreeningRepository {
     await this.pool.query("DELETE FROM screenings");
   }
 
-  private mapRowToScreening(row: any): Screening {
+  private mapRowToScreening(row: Record<string, unknown>): Screening {
     return {
-      id: row.id,
-      campVisitId: row.camp_visit_id,
-      patientId: row.patient_id,
-      serviceLine: row.service_line,
-      systolicBP: row.systolic_bp != null ? Number(row.systolic_bp) : undefined,
-      diastolicBP: row.diastolic_bp != null ? Number(row.diastolic_bp) : undefined,
+      id: row.id as string,
+      campVisitId: row.camp_visit_id as string,
+      patientId: row.patient_id as string,
+      serviceLine: row.service_line as string,
+      systolicBP: row.systolic_bp != null ? Number(row.systolic_bp as number) : undefined,
+      diastolicBP: row.diastolic_bp != null ? Number(row.diastolic_bp as number) : undefined,
       bloodGlucoseMmolL:
         row.blood_glucose_mmol_l != null
-          ? Number(row.blood_glucose_mmol_l)
+          ? Number(row.blood_glucose_mmol_l as number)
           : undefined,
-      notes: row.notes || undefined,
-      performedBy: row.performed_by,
-      createdAt: new Date(row.created_at),
+      notes: (row.notes as string) || undefined,
+      performedBy: row.performed_by as string,
+      createdAt: new Date(row.created_at as string),
     };
   }
 }

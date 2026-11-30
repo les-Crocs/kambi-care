@@ -2,6 +2,7 @@ import pg from "pg";
 import { IUserRepository } from "../../../application/ports/userRepository.js";
 import { User } from "../../../domain/user.js";
 import { ConflictError } from "../../../domain/errors.js";
+import { Role } from "../../../domain/types.js";
 
 export class PostgresUserRepository implements IUserRepository {
   private pool: pg.Pool;
@@ -61,16 +62,16 @@ export class PostgresUserRepository implements IUserRepository {
     await this.pool.query("DELETE FROM users");
   }
 
-  private mapRowToUser(row: any): User {
+  private mapRowToUser(row: Record<string, unknown>): User {
     return {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      passwordHash: row.password_hash,
-      role: row.role,
-      facilityId: row.facility_id || undefined,
+      id: row.id as string,
+      name: row.name as string,
+      email: row.email as string,
+      passwordHash: row.password_hash as string,
+      role: row.role as Role,
+      facilityId: (row.facility_id as string) || undefined,
       isActive: Boolean(row.is_active),
-      createdAt: new Date(row.created_at),
+      createdAt: new Date(row.created_at as string),
     };
   }
 }

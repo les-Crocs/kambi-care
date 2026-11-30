@@ -4,6 +4,7 @@ import {
   IAuditLogRepository,
 } from "../../../application/ports/auditLogRepository.js";
 import { AuditLog } from "../../../domain/auditLog.js";
+import { AuditAction, Role } from "../../../domain/types.js";
 
 export class PostgresAuditLogRepository implements IAuditLogRepository {
   private pool: pg.Pool;
@@ -33,7 +34,7 @@ export class PostgresAuditLogRepository implements IAuditLogRepository {
 
   public async list(filter?: AuditLogFilter): Promise<AuditLog[]> {
     const conditions: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
 
     if (filter) {
       if (filter.actorId) {
@@ -63,18 +64,20 @@ export class PostgresAuditLogRepository implements IAuditLogRepository {
     await this.pool.query("DELETE FROM audit_logs");
   }
 
-  private mapRowToAuditLog(row: any): AuditLog {
+  private mapRowToAuditLog(row: Record<string, unknown>): AuditLog {
     const details =
-      typeof row.details === "string" ? JSON.parse(row.details) : row.details;
+      typeof row.details === "string"
+        ? JSON.parse(row.details as string)
+        : (row.details as Record<string, unknown> | undefined);
     return {
-      id: row.id,
-      actorId: row.actor_id,
-      actorRole: row.actor_role,
-      action: row.action,
-      entityType: row.entity_type,
-      entityId: row.entity_id,
+      id: row.id as string,
+      actorId: row.actor_id as string,
+      actorRole: row.actor_role as Role,
+      action: row.action as AuditAction,
+      entityType: row.entity_type as string,
+      entityId: row.entity_id as string,
       details: details || undefined,
-      timestamp: new Date(row.timestamp),
+      timestamp: new Date(row.timestamp as string),
     };
   }
 }

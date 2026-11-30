@@ -11,6 +11,8 @@ import { IAuditLogRepository } from "../ports/auditLogRepository.js";
 import { INotificationService } from "../ports/notificationService.js";
 import { Referral } from "../../domain/referral.js";
 import { ContactAttempt } from "../../domain/contactAttempt.js";
+import { Patient } from "../../domain/patient.js";
+import { AppointmentSlot } from "../../domain/appointmentSlot.js";
 import {
   AuditAction,
   ContactChannel,
@@ -113,9 +115,9 @@ export class ReferralApplicationService {
 
   public async getReferralById(id: string): Promise<{
     referral: Referral;
-    patient: any | null;
+    patient: Patient | null;
     contactAttempts: ContactAttempt[];
-    booking: any | null;
+    booking: AppointmentSlot | null;
   }> {
     const referral = await this.referralRepo.findById(id);
     if (!referral) {
@@ -145,7 +147,7 @@ export class ReferralApplicationService {
     count: number;
     items: Array<{
       referral: Referral;
-      patient: any | null;
+      patient: Patient | null;
       isOverdue: boolean;
       owner: { id: string; name: string } | null;
     }>;
@@ -183,7 +185,6 @@ export class ReferralApplicationService {
       throw new NotFoundError(`Referral with id ${referralId} not found`);
     }
 
-    // Role & Ownership Rule (A-22): Follow-up Officer can only update their assigned referrals
     this.assertCanActOnReferral(referral, actorId, actorRole);
 
     if (!input.channel || !input.outcome) {
@@ -261,7 +262,7 @@ export class ReferralApplicationService {
     slotId: string,
     actorId: string,
     actorRole: Role
-  ): Promise<{ referral: Referral; slot: any }> {
+  ): Promise<{ referral: Referral; slot: AppointmentSlot }> {
     const referral = await this.referralRepo.findById(referralId);
     if (!referral) {
       throw new NotFoundError(`Referral with id ${referralId} not found`);
@@ -348,6 +349,10 @@ export class ReferralApplicationService {
     }
 
     this.assertCanActOnReferral(referral, actorId, actorRole);
+
+    if (!Object.values(ReferralStatus).includes(newStatus)) {
+      throw new ValidationError(`Invalid referral status: ${newStatus}`);
+    }
 
     if (newStatus === ReferralStatus.ATTENDED) {
       referral.markAttended();

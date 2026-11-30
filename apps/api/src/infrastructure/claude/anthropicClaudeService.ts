@@ -181,7 +181,9 @@ Output valid JSON:
       throw new Error(`Anthropic API responded with status ${res.status}`);
     }
 
-    const data: any = await res.json();
+    const data = (await res.json()) as {
+      content?: Array<{ text?: string }>;
+    };
     if (data.content && data.content[0] && data.content[0].text) {
       return data.content[0].text;
     }
