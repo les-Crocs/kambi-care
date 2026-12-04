@@ -49,3 +49,10 @@
 ### A-29: Demo Recording Owner (Open)
 - **Decision**: Not yet assigned. Name one owner before the freeze. Write the demo script last, after the flow works.
 - **Resolution**: Open item. Tracked in the team's demo plan.
+
+### A-30: Scope Boundary and Camp Record Ownership
+- **Decision**: Track 2 covers only the KambiCare staff tool: the referral queue, ownership, status, next action and contact history. A public camp discovery and registration platform is outside Track 2 and out of scope for this repo.
+- **Decision**: Hospitals own their camp records. The camps platform is the system of record for camps. KambiCare is the after-camp follow-up system and refers to camps by ID. It does not hold or edit camp records.
+- **Decision**: For public registrations, the hospital is the data controller. It holds the consent wording and the data processing agreement (DPA). Any platform that collects registrations processes them only on the hospital's instructions.
+- **Resolution**: No change to the current build. Public registration is not implemented in this repo. Before any public registration goes live, the hospital must have signed the DPA and approved the consent wording. Camp records stay with the hospital's data, held by the camps platform. KambiCare receives camp IDs and, after consented handoff, pre-attendance records, not clinical data.
+- **Status**: Draft, for review by the team before it is treated as binding.
